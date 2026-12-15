@@ -103,6 +103,6 @@ Joint looseness only ever lowers a frequency, so the range is lopsided on purpos
 - **1141 Hz is withdrawn as a Frame 2 note.** Model C gives it for the lean along the braced sides, but that motion is shared between several notes. The stick model puts them near 604, 906, 1155 and 1412 Hz, and the review's solid model near 596, 901, 1184 and 1405 Hz. The hand result file still shows 1141.
 - **The modulus stays at 1.70 GPa.** The guide's 2.0 would make Frame 1's lowest note 139.4 Hz. Both are inside the range.
 - **The two after-the-fact hand numbers moved to their own table.**
-- **All inputs now live in `inputs.json`**, read by the hand calculations and the Fusion script. The values did not change. The edited Fusion script has not been run in Fusion.
+- **All inputs now live in `inputs.json`**, read by the hand calculations and the Fusion script. The values did not change. The edited Fusion script was run in Fusion at 22:03 and 22:04 on 15 December, once per frame. It gave the same volumes (55.28007 and 62.35259 cm3) and set all five material properties. The STEP files came out the same apart from timestamps, so the originals are kept.
 - **Added:** string swing, cold shrinkage length, brace load share, `test_checks.py`, and errors for a wrong job name or a missing material property.
 - **Left alone:** the stick model counts the spot where the braces cross twice (0.46 g too heavy). Only its ratios are used.

@@ -45,3 +45,29 @@ material structural_Shear_modulus: 805000.0 -> 615942.0289855073 Kilopascal
 material structural_Young_modulus: 2240000.0 -> 1700000.0 Kilopascal
 volume 62.35259 cm3, density 1270.0 kg/m3, mass 79.1878 g, faces 88
 done
+
+=== frame1 ===
+filleted 4 outer corner edges
+split 2 side faces at y = 4.15 cm
+split 2 side faces at y = -4.15 cm
+template material: ABS Plastic
+material structural_Density: 1060.0 -> 1270.0 KilogramPerCubicMeter
+material structural_Minimum_yield_stress: 20000.0 -> 46000.0 Kilopascal
+material structural_Poisson_ratio: 0.38 -> 0.38 Unitless
+material structural_Shear_modulus: 805000.0 -> 615942.0289855073 Kilopascal
+material structural_Young_modulus: 2240000.0 -> 1700000.0 Kilopascal
+volume 55.28007 cm3, density 1270.0 kg/m3, mass 70.2057 g, faces 70
+done
+
+=== frame2 ===
+filleted 4 outer corner edges
+split 2 side faces at y = 4.15 cm
+split 2 side faces at y = -4.15 cm
+template material: ABS Plastic
+material structural_Density: 1060.0 -> 1270.0 KilogramPerCubicMeter
+material structural_Minimum_yield_stress: 20000.0 -> 46000.0 Kilopascal
+material structural_Poisson_ratio: 0.38 -> 0.38 Unitless
+material structural_Shear_modulus: 805000.0 -> 615942.0289855073 Kilopascal
+material structural_Young_modulus: 2240000.0 -> 1700000.0 Kilopascal
+volume 62.35259 cm3, density 1270.0 kg/m3, mass 79.1878 g, faces 88
+done
