@@ -1,3 +1,5 @@
+Run 2026-12-15 22:05:28. E = 1.7 GPa, rho = 1270 kg/m3, nu = 0.38 [assumption]
+
 FRAME 1, the missed shapes, worked out AFTER the simulation
 three corner motions: u along x, v along y, w up and down
 FREQUENCY 1, u : v : w = -1.00 : 1.00 : 0.00                                     117.41 Hz       [hand, after]
