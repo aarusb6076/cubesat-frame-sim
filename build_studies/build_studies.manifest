@@ -1,0 +1,8 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "",
+	"description": {"": "Builds the beam or a CubeSat frame and sets up its simulation studies"},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

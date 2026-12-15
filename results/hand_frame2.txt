@@ -1,0 +1,83 @@
+Run 2026-12-15 16:51:06. E = 1.7 GPa, rho = 1270 kg/m3, nu = 0.38 [assumption]
+
+FRAME 2
+
+1. Sizes
+rail area A = b h                                                             7.225e-05 m2       [hand]
+rail second moment I = b h^3/12                                              4.3501e-10 m4       [hand]
+rail axis spacing a = W - b                                                      0.0915 m        [hand]
+ring mid-plane spacing h = H - 2 standoff - t                                     0.096 m        [hand]
+clear opening, width                                                              0.083 m        [hand]
+clear opening, height                                                             0.092 m        [hand]
+
+2. Mass
+four rails = 4 rho A H                                                           41.658 g        [hand]
+two rings = 8 bars x rho x clear width x bar width x t                           28.672 g        [hand]
+brace diagonal length                                                           0.12391 m        [hand]
+two X braces = 2 rho t x (2 diagonals - corner trims - crossing)                 8.9821 g        [hand]
+MASS                                                                             79.312 g        [hand]
+
+3. Model A: the whole frame as one free beam
+four rails about the frame axis, I = 4 (I_rail + A (a/2)^2)                  6.0664e-07 m4       [hand]
+FREQUENCY A = 4.730^2/(2 pi H^2) sqrt(E I/(m/H))                                  10619 Hz       [hand]
+
+4. Model B: two stiff ends on four rails
+one rail, ends held square, k = 12 E I/L^3, L = clear height                      11396 N/m      [hand]
+mass at each end = half of everything else + 17/70 of the clear rails            30.973 g        [hand]
+one diagonal along its length, k = E A/L                                      2.058e+05 N/m      [hand]
+sideways stiffness, braced direction = rails + 4 k cos^2                     4.1496e+05 N/m      [hand]
+sideways stiffness, open direction = 4 k_rail                                     45585 N/m      [hand]
+FREQUENCY B, open direction = 1/(2 pi) sqrt(k (m1+m2)/(m1 m2))                   273.06 Hz       [hand]
+FREQUENCY B, braced direction                                                    823.85 Hz       [hand]
+  (for comparison: half of each rail to each end gives)                          241.32 Hz       [hand]
+
+5. Model C: open box, rails and ring bars both bend, free to counter-rotate
+ring bar bending up and down, I = w t^3/12                                   4.5333e-11 m4       [hand]
+ring bar bending in its own plane, I = t w^3/12                              2.0471e-10 m4       [hand]
+rail I / ring bar I (up and down): the rail is this many times stiffer           9.5957 x        [hand]
+rail term p = I/h                                                            4.5313e-09 m3       [hand]
+ring term q = I_bar a^2/a_clear^3 (bar is rigid where it meets the rail)     6.6378e-10 m3       [hand]
+one open face leaning over, K = 24 E p q/(p+q)                                   23.622 N m/rad  [hand]
+spread of mass along x, sum of m x^2                                         0.00013058 kg m2    [hand]
+spread of mass along y, sum of m y^2                                         0.00014677 kg m2    [hand]
+spread of mass along z, sum of m z^2                                         0.00011712 kg m2    [hand]
+FREQUENCY C, sideways lean, open direction (2 faces)                             135.54 Hz       [hand]
+one X brace against lean, K = 2 (E A/L)(h a/L)^2                                 1563.2 N m/rad  [hand]
+FREQUENCY C, sideways lean, braced direction                                     1141.1 Hz       [hand]
+one ring squashing to a diamond, K = 12 E q_in                                   61.147 N m/rad  [hand]
+FREQUENCY C, twist with the braced faces kept square                             228.09 Hz       [hand]
+FREQUENCY C, both rings squash to a diamond together                             211.72 Hz       [hand]
+
+6. Model D: one brace diagonal on its own, both ends held
+FREQUENCY D = 4.730^2/(2 pi L^2) sqrt(E I/(rho A))  (held-held = free-free)       193.65 Hz       [hand]
+
+LANDING
+landing speed                                                                         8 m/s      [assumption]
+stopping distance                                                                  0.05 m        [assumption]
+payload mass                                                                          1 kg       [assumption]
+deceleration a = v^2/(2 s)                                                          640 m/s2     [hand]
+LOAD F = m a                                                                        640 N        [hand]
+-- rail-first --
+STRESS end-on = F/(4 A)                                                          2.2145 MPa      [hand]
+safety factor on in-layer yield                                                  20.772          [hand]
+shortening = F H/(4 E A)                                                        0.14785 mm       [hand]
+BUCKLING, one rail, ends pinned and held in line (K = 1), pi^2 E I/H^2           566.57 N        [hand]
+  four rails together                                                            2266.3 N        [hand]
+  factor over the load                                                            3.541          [hand]
+BUCKLING, whole frame folds sideways, open direction, P = 2 K_face/H             416.25 N        [hand]
+  factor over the load                                                          0.65038          [hand]
+BUCKLING, folds sideways with the pads clamped flat, open direction              976.28 N        [hand]
+  factor over the load                                                           1.5254          [hand]
+  braced direction, P = 2 (K_face + K_X)/H                                        27961 N        [hand]
+-- side-first --
+push per metre on each of two rails                                              2819.4 N/m      [hand]
+bending moment at mid-rail = w h^2/8 - w c^2/2 (rail resting on the rings)         3.14 N m      [hand]
+STRESS side-on = M c/I                                                           30.678 MPa      [hand]
+safety factor, pulling layers apart                                             0.61934          [hand]
+mid-rail bend relative to its ends                                               4.0482 mm       [hand]
+
+COLD (hand only): steel M3 screw stops the plastic shrinking, 25 to -60 C
+stress = E (alpha - 12e-6) 85 K, alpha = 43e-6 /K                                4.4795 MPa      [hand]
+  safety factor, pulling layers apart                                            4.2415          [hand]
+stress = E (alpha - 12e-6) 85 K, alpha = 80e-6 /K                                 9.826 MPa      [hand]
+  safety factor, pulling layers apart                                            1.9336          [hand]

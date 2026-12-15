@@ -1,0 +1,11 @@
+Run 2026-12-15 16:20:53. E = 1.7 GPa, rho = 1270 kg/m3, nu = 0.38 [assumption]
+
+BEAM, 200 x 8.5 x 4 mm, the case with a known answer
+A = b h                                                                         3.4e-05 m2       [hand]
+bending about the thin side, I = b h^3/12                                    4.5333e-11 m4       [hand]
+  free:    f = 4.730^2/(2 pi L^2) sqrt(E I/(rho A))                              118.93 Hz       [hand]
+  clamped: f = 1.875^2/(2 pi L^2) sqrt(E I/(rho A))                              18.688 Hz       [hand]
+bending about the wide side, I = h b^3/12                                    2.0471e-10 m4       [hand]
+  free:    f = 4.730^2/(2 pi L^2) sqrt(E I/(rho A))                              252.72 Hz       [hand]
+  clamped: f = 1.875^2/(2 pi L^2) sqrt(E I/(rho A))                              39.711 Hz       [hand]
+mass = rho A L                                                                    8.636 g        [hand]

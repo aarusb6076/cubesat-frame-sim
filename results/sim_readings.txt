@@ -1,0 +1,51 @@
+Numbers read off Autodesk Fusion 2706.1.17 (cloud solve, parabolic elements). All [simulation].
+Fusion file: "cubesat-sim beam test", in New Project.
+
+BEAM FREE, 2 mm mesh: modes 1-6 = 0 Hz; 7 = 118.742; 8 = 251.015; 9 = 326.446; 10 = 637.516; 11 = 683.513; 12 = 1048.565 Hz
+BEAM CLAMPED, 2 mm mesh, x=200 end face fixed: 1 = 18.758; 2 = 39.756; 3 = 117.32; 4 = 246.964; 5 = 327.493; 6 = 614.694; 7 = 638.967; 8 = 682.099 Hz
+
+Fusion file: "cubesat-sim frame1 (stand-in CAD)", in New Project.
+FRAME 1 mass: volume 55.28007 cm3 x 1270 kg/m3 = 70.2057 g
+FRAME 1 MODAL 1.5 mm: 1-6 = 0; 7 = 128.556; 8 = 133.475; 9 = 133.486; 10 = 161.006; 11 = 196.001; 12 = 281.237; 13 = 401.912; 14 = 404.104 Hz
+(The 3 mm study first failed with "Internal solver error" at 14 modes; re-solved with 12 modes.)
+FRAME 1 MODAL 3 mm (12 modes): 1-6 = 0; 7 = 129.623; 8 = 134.75; 9 = 134.762; 10 = 162.331; 11 = 196.898; 12 = 282.947 Hz
+FRAME 1 MESH CHECK: first elastic mode 129.623 -> 128.556 Hz = -0.82% on halving. Limit 2%. PASS.
+FRAME 1 SHAPES, read off the pictures (1.5 mm study):
+  7  saddle: opposite corner rails slide up while the other two slide down; ring bars bend up and down in an S
+  8  sideways lean, one direction     9  sideways lean, the other direction
+  10 twist: top ring turns against the bottom ring, middle of every rail stands still (min displacement 1.3e-4)
+  11 diamond: both rings squash the same way, rails bow outwards in the middle
+
+FRAME 1 LANDING, RAIL-FIRST (3 mm mesh, four bottom pads fixed, 640 N down on the four top pads):
+  vertical stress at mid-rail, two probes: -2.196 and -2.192 MPa; vertical stress range over the part -4.755 to +0.46 MPa
+  peak von Mises 3.697 MPa at the ring-to-rail corners; Fusion's own safety factor 12.442 on 46 MPa
+  vertical displacement of the top pads -0.147 mm
+FRAME 1 BUCKLING (same supports and load): mode 1 = 1.521 x load = 973 N, whole frame folds sideways; mode 2 = 1.521 (other direction); mode 3 = 2.182
+
+Fusion file: "cubesat-sim frame1 side-first (stand-in CAD)": same Frame 1 with the rail strips marked as separate faces. Volume and mass identical.
+FRAME 1 LANDING, SIDE-FIRST (3 mm mesh, two rails fixed along their length, 640 N on the two opposite rails):
+  vertical stress, peak +26.646 MPa (pulls layers apart, inner face of the loaded rails at mid-height), -27.185 MPa on the outer face
+  Fusion's own safety factor 1.705 uses the 46 MPa in-layer strength; on 19 MPa across layers it is 19/26.646 = 0.713
+  sideways displacement: mid-rail -3.683 mm, same rail at ring height -0.196 mm, so the rail itself bends 3.487 mm
+
+FRAME 2 MODAL, 1.5 mm mesh, parabolic, no supports, 20 modes. Modes 1-6: 0 Hz.
+  7: 128.311   8: 140.408   9: 190.335   10: 206.90   11: 221.292   12: 240.064
+  13: 414.722  14: 417.045  15: 460.623  16: 470.409  17: 535.241   18: 545.004  19: 586.486  20: 592.087
+  Shapes (from the pictures, checked against the stick model's motions):
+  7 = lean in the open direction (along the unbraced sides)
+  8 = the two braced panels turn opposite ways about the line joining their centres (X centres still)
+  9 = both rings squash to a diamond together
+  10 = both X braces flex like drum skins, opposite ways, frame still   11 = the same, braces moving the same way
+  12 = corners move only along the open sides, top ring pinching one way, bottom the other (= the hand "twist, braced faces square")
+FRAME 2 MODAL, 3 mm mesh, 12 modes: 7 = 129.759; 8 = 141.856; 9 = 191.411; 10 = 210.296; 11 = 225.145; 12 = 241.833 Hz
+FRAME 2 MESH CHECK: first elastic mode 129.759 -> 128.311 Hz = -1.12% on halving. Limit 2%. PASS.
+
+FRAME 2 LANDING, RAIL-FIRST (3 mm mesh, same supports and load as Frame 1):
+  vertical stress at mid-rail, two probes: -1.927 and -2.079 MPa; range over the part -5.705 to +0.67 MPa; peak von Mises 4.242 MPa
+  vertical displacement over the whole part: +0.003 to -0.159 mm (the most is in the middle of the unbraced top bars, not the pads)
+FRAME 2 BUCKLING: mode 1 = 1.591 x load = 1018 N, folds sideways along the unbraced sides; modes 2 and 3 = 2.68 and 2.71, the braces bow out; 4 = 5.123; 5 = 5.729; 6 = 5.758
+FRAME 2 LANDING, SIDE-FIRST (pushed along the braced direction, same supports and load as Frame 1):
+  vertical stress on the inner face at mid-rail, two probes: +21.667 and +20.334 MPa; peak over the part +24.551, -22.984 MPa
+  peak von Mises 34.637 MPa at the top ends of the braces; Fusion's own safety factor 1.328 on 46 MPa
+  sideways displacement: mid-rail -2.910 mm, same rail at ring height -0.177 mm, so the rail itself bends 2.733 mm
+  (rail-first, read later) vertical displacement of two top pads: -0.138 and -0.138 mm

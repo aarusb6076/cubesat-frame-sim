@@ -1,0 +1,5 @@
+FRAME 1, the missed shapes, worked out AFTER the simulation
+three corner motions: u along x, v along y, w up and down
+FREQUENCY 1, u : v : w = -1.00 : 1.00 : 0.00                                     117.41 Hz       [hand, after]
+FREQUENCY 2, u : v : w = -0.20 : -0.20 : 1.00                                    136.98 Hz       [hand, after]
+FREQUENCY 3, u : v : w = -1.00 : -1.00 : -0.30                                   310.92 Hz       [hand, after]
