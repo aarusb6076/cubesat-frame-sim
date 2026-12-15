@@ -106,3 +106,7 @@ Joint looseness only ever lowers a frequency, so the range is lopsided on purpos
 - **All inputs now live in `inputs.json`**, read by the hand calculations and the Fusion script. The values did not change. The edited Fusion script was run in Fusion at 22:03 and 22:04 on 15 December, once per frame. It gave the same volumes (55.28007 and 62.35259 cm3) and set all five material properties. The STEP files came out the same apart from timestamps, so the originals are kept.
 - **Added:** string swing, cold shrinkage length, brace load share, `test_checks.py`, and errors for a wrong job name or a missing material property.
 - **Left alone:** the stick model counts the spot where the braces cross twice (0.46 g too heavy). Only its ratios are used.
+
+## Commit order from here on
+
+Each of these gets its own commit before the next one starts: decisions, then hand results, then Fusion readings. The commit times are then the evidence that the prediction came first. This does not cover any of the work above.
