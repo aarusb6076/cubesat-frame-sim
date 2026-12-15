@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 import beam_model
+import cubesat_inputs
 import hand_calcs as h
 import ranges
 
@@ -74,6 +75,51 @@ def test_changed_input_stops_the_report():
         for key, value in (('rail_side_mm', 9.5), ('ring_bar_width_mm', 9.5), ('E_GPa', 2.0)):
             code, text = run_copy(script, **{key: value})
             assert code != 0 and key in text, (script, key, text)
+
+
+BAD = {'null': ('rail_side_mm', None), 'metres': ('rail_side_mm', 0.0085), 'negative': ('rail_side_mm', -8.5),
+       'MPa': ('E_GPa', 1700), 'g/cm3': ('rho_kg_m3', 1.27), 'text': ('nu', '0.38'), 'true': ('payload_g', True),
+       'not a number': ('E_GPa', float('nan')), 'misspelt extra key': ('rail_sied_mm', 8.5)}
+
+
+def refused(values, key):
+    try:
+        cubesat_inputs.check(values)
+    except ValueError as e:
+        assert key in str(e), (key, e)
+    else:
+        raise AssertionError(f'{key} = {values.get(key)!r} was accepted')
+
+
+def test_bad_inputs_are_refused():
+    cubesat_inputs.check(h.IN)
+    for key, value in BAD.values():
+        refused({**h.IN, key: value}, key)
+    for key in h.IN:
+        refused({k: v for k, v in h.IN.items() if k != key}, key)
+        refused({**h.IN, key: None}, key)
+    code, text = run_copy('hand_calcs.py', rail_side_mm=None)        # the scripts do use the check
+    assert code != 0 and 'rail_side_mm must be a number' in text
+
+
+def test_fusion_script_uses_the_same_checks():
+    """Loads build_studies.py with a stand-in for Fusion's own modules."""
+    code = """
+import sys
+from unittest.mock import MagicMock
+a = MagicMock()
+sys.modules.update({'adsk': a, 'adsk.core': a.core, 'adsk.fusion': a.fusion})
+sys.path.insert(0, 'build_studies')
+import build_studies
+print('loaded', build_studies.B)
+"""
+    for value, want in ((8.5, 'loaded 0.85'), (0.0085, 'rail_side_mm = 0.0085 is outside')):
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copy(h.HERE / 'cubesat_inputs.py', tmp)
+            shutil.copytree(h.HERE / 'build_studies', Path(tmp, 'build_studies'))
+            Path(tmp, 'inputs.json').write_text(json.dumps({**h.IN, 'rail_side_mm': value}), encoding='utf-8')
+            r = subprocess.run([sys.executable, '-c', code], cwd=tmp, capture_output=True, text=True)
+            assert want in r.stdout + r.stderr, r.stderr
 
 
 def test_wrong_mass_stops():

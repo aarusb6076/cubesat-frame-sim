@@ -40,6 +40,7 @@ On Windows, set `PYTHONIOENCODING=utf-8` first.
 | File | What it does |
 |---|---|
 | `inputs.json` | Every dimension, material and landing number, in mm, g and GPa. Change the frame here. New dimensions also need new Fusion runs. |
+| `cubesat_inputs.py` | Refuses an input that is missing, misspelt, not a number or in the wrong unit, and names it |
 | `results/fusion_inputs.json` | The inputs the Fusion studies were run with. `ranges.py` and `report.py` stop if `inputs.json` no longer matches. Update it only when new readings are typed in. |
 | `hand_calcs.py` | Hand calculations: `beam`, `frame1`, `frame2`, `after1` and `after2` for the two shapes worked out after the simulation, and `extras` for string swing, cold shrinkage and brace load share |
 | `beam_model.py` | Stick model used to test the reasons for the gaps |

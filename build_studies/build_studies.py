@@ -7,8 +7,9 @@ API (adsk.sim), but it is a switched-off preview and returns nothing.
 
 Axes: x and y across the frame, z up the rails, braces on the two y faces. API units: cm, kg.
 """
-import json
+import importlib
 import os
+import sys
 import traceback
 
 import adsk.core
@@ -16,8 +17,13 @@ import adsk.fusion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.path.join(HERE, '..', 'results', 'fusion_setup_log.txt')
-with open(os.path.join(HERE, '..', 'inputs.json'), encoding='utf-8') as _f:
-    IN = json.load(_f)                      # the same file hand_calcs.py reads
+sys.path.insert(0, os.path.dirname(HERE))
+try:
+    import cubesat_inputs                   # the same file and the same checks as hand_calcs.py
+    importlib.reload(cubesat_inputs)        # Fusion keeps modules between runs
+finally:
+    sys.path.pop(0)
+IN = cubesat_inputs.load()
 E, NU, RHO = IN['E_GPa'] * 1e9, IN['nu'], IN['rho_kg_m3']       # Pa, -, kg/m3
 W, H, B, T, S, BR_W, BR_T = (IN[k + '_mm'] / 10 for k in (      # cm
     'frame_width', 'rail_length', 'rail_side', 'ring_thickness', 'ring_standoff', 'brace_width', 'brace_thickness'))

@@ -5,7 +5,6 @@ python hand_calcs.py after1 | after2          -> two shapes added after the simu
 python hand_calcs.py extras                   -> string swing, cold shrinkage, brace load share (added after a review)
 Every printed number carries a tag: [hand] or [assumption].
 """
-import json
 import sys
 from datetime import datetime
 from math import pi, sqrt, tan
@@ -14,8 +13,10 @@ from pathlib import Path
 import numpy as np
 from scipy.linalg import eigh
 
+from cubesat_inputs import load
+
 HERE = Path(__file__).parent
-IN = json.loads((HERE / 'inputs.json').read_text(encoding='utf-8'))  # a missing name stops the run
+IN = load()
 mm = lambda name: IN[name + '_mm'] / 1e3
 
 # --- inputs, converted to SI here and nowhere else (reasons in DECISIONS.md) ---------
