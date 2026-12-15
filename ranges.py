@@ -7,18 +7,38 @@ mode by is kept, and that is applied to the Fusion number. The published low has
 limit at once, and the published high has every one at its high limit. The narrower root-sum-square band
 is printed beside it: it is where the note more likely lands, not a limit.
 """
+import contextlib
+import io
+import json
 from math import sqrt
 
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from beam_model import frame
-from hand_calcs import B, BR_T, E, HERE, RHO, T
+from hand_calcs import B, BR_T, E, HERE, IN, RHO, T
+from hand_calcs import frame as hand_frame
 
 # Fusion, 1.5 mm mesh, Hz, with the matching mode number in the stick model
 SIM = {1: [(7, 128.556, 0), (8, 133.475, 1), (9, 133.486, 2), (10, 161.006, 3), (11, 196.001, 4)],
        2: [(7, 128.311, 0), (8, 140.408, 1), (9, 190.335, 3), (10, 206.90, 2), (11, 221.292, 4), (12, 240.064, 5)]}
 MASS = {1: 70.2057, 2: 79.1878}
+
+
+def check_readings():
+    """Stop if the typed Fusion readings belong to a different frame from the one in inputs.json."""
+    ran = json.loads((HERE / 'results/fusion_inputs.json').read_text(encoding='utf-8'))
+    changed = [f'{k}: {v} in Fusion, {IN[k]} in inputs.json' for k, v in ran.items() if IN[k] != v]
+    if changed:
+        raise SystemExit('The Fusion readings are for other inputs. Rerun Fusion, or put back ' + '; '.join(changed))
+    with contextlib.redirect_stdout(io.StringIO()):
+        hand = {n: hand_frame(n == 2)['mass'] * 1e3 for n in MASS}
+    for n, cad in MASS.items():
+        if abs(hand[n] / cad - 1) > 0.01:
+            raise SystemExit(f'Frame {n}: hand mass {hand[n]:.2f} g is more than 1% from the CAD mass {cad} g')
+
+
+check_readings()                 # on import, so report.py stops too
 
 # --- assumptions (reasons in DECISIONS.md) ---
 E_LOW, E_HIGH = 1.2e9, 2.0e9

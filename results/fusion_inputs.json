@@ -1,0 +1,18 @@
+{
+  "E_GPa": 1.7,
+  "nu": 0.38,
+  "rho_kg_m3": 1270,
+  "yield_in_layer_MPa": 46,
+  "strength_across_layers_MPa": 19,
+  "frame_width_mm": 100,
+  "rail_length_mm": 113.5,
+  "rail_side_mm": 8.5,
+  "ring_thickness_mm": 4,
+  "ring_standoff_mm": 6.75,
+  "ring_bar_width_mm": 8.5,
+  "brace_width_mm": 6,
+  "brace_thickness_mm": 2.5,
+  "landing_speed_m_s": 8,
+  "stopping_distance_mm": 50,
+  "payload_g": 1000
+}

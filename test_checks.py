@@ -1,8 +1,14 @@
 """Known answers, and a check that the published numbers still match the code.   python test_checks.py"""
 import contextlib
 import io
+import json
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
 from math import isclose, sqrt
+from pathlib import Path
 
 import numpy as np
 
@@ -46,6 +52,48 @@ def test_typed_numbers():
             found = re.search(rf'\b{mode} ?[=:] ?([\d.]+)', part)
             assert float(found.group(1)) == f, (n, mode)
         assert n == 2 or str(ranges.MASS[n]) in log
+
+
+def run_copy(script, **changes):
+    """Run a script in a copy of the project with some inputs changed. Returns (exit code, output)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for p in (*h.HERE.glob('*.py'), h.HERE / 'report_template.html'):
+            shutil.copy(p, tmp)
+        shutil.copytree(h.HERE / 'results', Path(tmp, 'results'))
+        shutil.copytree(h.HERE / 'modes', Path(tmp, 'modes'))
+        Path(tmp, 'inputs.json').write_text(json.dumps({**h.IN, **changes}), encoding='utf-8')
+        r = subprocess.run([sys.executable, '-X', 'utf8', script], cwd=tmp, capture_output=True, text=True, encoding='utf-8')
+        assert r.returncode == 0 or not Path(tmp, 'report.html').exists()
+        return r.returncode, r.stdout + r.stderr
+
+
+def test_changed_input_stops_the_report():
+    assert run_copy('report.py')[0] == 0
+    assert run_copy('report.py', string_length_mm=600)[0] == 0       # Fusion never used the string
+    for script in ('report.py', 'ranges.py'):
+        for key, value in (('rail_side_mm', 9.5), ('ring_bar_width_mm', 9.5), ('E_GPa', 2.0)):
+            code, text = run_copy(script, **{key: value})
+            assert code != 0 and key in text, (script, key, text)
+
+
+def test_wrong_mass_stops():
+    cad = ranges.MASS[1]
+    try:
+        ranges.MASS[1] = cad * 1.02
+        ranges.check_readings()
+    except SystemExit as e:
+        assert 'Frame 1' in str(e)
+    else:
+        raise AssertionError('a 2% mass gap got through')
+    finally:
+        ranges.MASS[1] = cad
+
+
+def test_published_numbers():
+    got = [ranges.SIM[n][0][1] * x[0] for n in (1, 2) for x in ranges.combined(n)]
+    assert [round(x, 1) for x in got] == [88.9, 169.0, 89.2, 165.7], got
+    assert [ranges.SIM[n][0][1] for n in (1, 2)] == [128.556, 128.311]
+    assert ranges.MASS == {1: 70.2057, 2: 79.1878}
 
 
 def test_report_text():
