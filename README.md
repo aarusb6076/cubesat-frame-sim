@@ -9,13 +9,14 @@ Predicts the mass and the ringing notes of two 3D-printed 1U CubeSat frames, onc
 | | Frame 1 | Frame 2 |
 |---|---|---|
 | Mass if solid (simulation) | 70.2 g | 79.2 g |
+| Mass with 4 walls and 40% infill (estimate) | 57 g | 66 g |
 | Lowest note (simulation) | 128.6 Hz | 128.3 Hz |
-| Low to high for a real print | 102 to 150 Hz | 102 to 148 Hz |
-| Lean along the braced sides | 133.5 Hz (simulation) | 1141 Hz (hand only) |
+| Low to high for a real print | 89 to 169 Hz | 89 to 166 Hz |
+| Lean along the braced sides | 133.5 Hz (simulation) | no single note, all above 590 Hz |
 
 Frame 2 is predicted stiffer, but only along its braced sides. The lowest note is too close to tell the frames apart.
 
-The frames here are stand-ins built from planned dimensions, not the final CAD. Nothing has been printed, weighed or tapped yet. The full list of what is not proven is in the report.
+**These numbers are for stand-in frames** built from planned dimensions, not the final CAD. The ring bar width is a guess, and a 6 mm bar would put Frame 2's lowest note about 10% above Frame 1's. Nothing has been printed, weighed or tapped yet. The order of the work (hand first, then simulation) is self-reported, because this repo was uploaded in one go. The full list of what is not proven is in the report.
 
 ## Read it
 
@@ -31,16 +32,19 @@ python hand_calcs.py frame1
 python beam_model.py
 python ranges.py
 python report.py
+python test_checks.py
 ```
 
 On Windows, set `PYTHONIOENCODING=utf-8` first.
 
 | File | What it does |
 |---|---|
-| `hand_calcs.py` | Hand calculations: `beam`, `frame1`, `frame2`, and `after1`, `after2` for the two shapes worked out after the simulation |
+| `inputs.json` | Every dimension, material and landing number, in mm, g and GPa. Change the frame here. New dimensions also need new Fusion runs. |
+| `hand_calcs.py` | Hand calculations: `beam`, `frame1`, `frame2`, `after1` and `after2` for the two shapes worked out after the simulation, and `extras` for string swing, cold shrinkage and brace load share |
 | `beam_model.py` | Stick model used to test the reasons for the gaps |
 | `ranges.py` | Turns each prediction into a low and a high |
 | `report.py` | Builds `report.html` from `report_template.html` and `results/` |
+| `test_checks.py` | Seven known answers, and a check that the report still matches the code |
 | `build_studies/` | Fusion script that builds the geometry, and the STEP files it exports |
 | `results/` | Saved output, including every number read off Fusion |
 

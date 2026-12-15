@@ -11,7 +11,12 @@ from scipy.linalg import eigh
 
 from hand_calcs import B, BAR, BR_T, BR_W, E, H, NU, RHO, S, T, W, free_beam
 
-SQUARE_J, BAR_J, BRACE_J = 0.1406, 0.235, 0.249      # torsion constants for b/t = 1, 2.1, 2.4 (Roark)
+SQUARE_J, BRACE_J = 0.1406, 0.249                     # torsion constants for b/t = 1, 2.4 (Roark)
+
+
+def rect_j(b, t):
+    """Torsion constant of any b x t rectangle, b >= t (Roark)."""
+    return 1 / 3 - 0.21 * t / b * (1 - t**4 / (12 * b**4))
 
 
 def section(w, t, j, e=1.0, m=1.0):
@@ -50,7 +55,7 @@ def element(p, q, sec, up):
 
 
 def solve(parts, n=6):
-    """parts: list of (p, q, section, up, pieces). Returns elastic frequencies, shapes, nodes, mass."""
+    """parts: list of (p, q, section, up, pieces). Returns elastic frequencies, shapes, nodes, mass, mass matrix."""
     nodes, index, els = [], {}, []
 
     def node(p):
@@ -75,17 +80,17 @@ def solve(parts, n=6):
     f = np.sqrt(np.maximum(lam - lift, 0)) / (2 * np.pi)
     ux = np.zeros(N)
     ux[0::6] = 1
-    return f[6:], vec[:, 6:], np.array(nodes), ux @ M @ ux
+    return f[6:], vec[:, 6:], np.array(nodes), ux @ M @ ux, M
 
 
-def frame(braced, rail=(1, 1), bar=(1, 1), brace=(1, 1), joint=1000.0, bar_w=BAR, rail_twist=True):
+def frame(braced, rail=(1, 1), bar=(1, 1), brace=(1, 1), joint=1000.0, bar_w=BAR, rail_twist=True, count=6):
     """rail, bar, brace: (stiffness, mass) multipliers. joint: stiffness of the bit of ring bar inside
     the rail, as a multiple of the bar itself (1000 = rigid, as in the hand models)."""
     a, zs = (W - B) / 2, (S + T / 2, H - S - T / 2)
     rs = section(B, B, SQUARE_J, *rail)
     if not rail_twist:
         rs['GJ'] *= 1e-3
-    bs, up = section(bar_w, T, BAR_J, *bar), (0, 0, 1)
+    bs, up = section(bar_w, T, rect_j(bar_w, T), *bar), (0, 0, 1)
     stiff = {k: v * joint for k, v in bs.items()}
     stiff.update(rA=bs['rA'] * 1e-6, rJ=bs['rJ'] * 1e-6)  # that plastic is already in the rail
     parts = []
@@ -110,7 +115,7 @@ def frame(braced, rail=(1, 1), bar=(1, 1), brace=(1, 1), joint=1000.0, bar_w=BAR
                 for zr, zc in ((zs[0], S + T), (zs[1], H - S - T)):
                     parts.append(((sx * xc, yb, zc), (0, yb, mid), cs, (0.3, 0, 1), 8))
                     parts.append(((sx * xc, yb, zc), (sx * a, s * a, zr), link, (0.3, 0, 1), 1))
-    return solve(parts)
+    return solve(parts, count)
 
 
 def name(v, nodes):
@@ -134,9 +139,25 @@ def name(v, nodes):
     return best if parts[best] > 0.15 else 'local (corners still)'
 
 
+def lean_carriers(braced):
+    """Which modes carry a lean along the braced sides: [(Hz, share)], biggest first."""
+    f, v, nodes, _, M = frame(braced, count=60)
+    x, y, z = (nodes - nodes.mean(0)).T
+    zero, one = np.zeros_like(x), np.ones_like(x)
+    motion = lambda *c: np.column_stack(c).ravel()       # ux uy uz rx ry rz at every node
+    rigid = np.column_stack([
+        motion(one, zero, zero, zero, zero, zero), motion(zero, one, zero, zero, zero, zero),
+        motion(zero, zero, one, zero, zero, zero), motion(zero, -z, y, one, zero, zero),
+        motion(z, zero, -x, zero, one, zero), motion(-y, x, zero, zero, zero, one)])
+    lean = motion(z, zero, zero, zero, zero, zero)       # the top slides one way, the bottom the other
+    lean -= rigid @ np.linalg.solve(rigid.T @ M @ rigid, rigid.T @ M @ lean)
+    share = (v.T @ M @ lean)**2 / np.sum(v * (M @ v), 0) / (lean @ M @ lean)
+    return [(f[i], share[i]) for i in np.argsort(-share)]
+
+
 def self_check():
-    sec = section(B, T, BAR_J)
-    f, _, _, m = solve([((0, 0, 0), (0.4, 0, 0), sec, (0, 0, 1), 16)])
+    sec = section(B, T, rect_j(B, T))
+    f, _, _, m, _ = solve([((0, 0, 0), (0.4, 0, 0), sec, (0, 0, 1), 16)])
     assert abs(f[0] / free_beam(E * B * T**3 / 12, RHO * B * T, 0.4) - 1) < 0.002, f
     assert abs(m - RHO * B * T * 0.4) < 1e-9
 
@@ -144,14 +165,16 @@ def self_check():
 if __name__ == '__main__':
     self_check()
     for braced in (False, True):
-        f, v, nodes, m = frame(braced)
+        f, v, nodes, m, _ = frame(braced)
         print(f'\nFrame {2 if braced else 1}: {m * 1e3:.2f} g')
         for i in range(6):
             print(f'  mode {7 + i}: {f[i]:7.1f} Hz  {name(v[:, i], nodes)}')
         if not braced:
-            g, w, nodes, _ = frame(False, rail_twist=False)
+            g, w, nodes, _, _ = frame(False, rail_twist=False)
             print('  with the rails free to twist along their length:',
                   ', '.join(f'{x:.1f} {name(w[:, i], nodes)}' for i, x in enumerate(g[:5])))
-            g, w, nodes, _ = frame(False, joint=1)
+            g, w, nodes, _, _ = frame(False, joint=1)
             print('  with joints as soft as the bar itself:',
                   ', '.join(f'{x:.1f} {name(w[:, i], nodes)}' for i, x in enumerate(g[:5])))
+        print('  a lean along the braced sides is carried by:',
+              ', '.join(f'{x:.0f} Hz ({100 * c:.0f}%)' for x, c in lean_carriers(braced) if c > 0.04))

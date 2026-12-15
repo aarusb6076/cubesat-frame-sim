@@ -1,11 +1,11 @@
 Printed against solid, (stiffness, mass): rail 0.909, 0.801; ring bar 0.941, 0.827; brace 1, 1   [assumption: 4 walls, 5 skins, 40% gyroid]
 
-FRAME 1   mass 70.2 g solid, 51 to 74 g printed
-  mode  7:  128.6 Hz [simulation]    102 to  150 Hz   (-20% to +17%)
-  mode  8:  133.5 Hz [simulation]    106 to  155 Hz   (-20% to +16%)
-  mode  9:  133.5 Hz [simulation]    106 to  155 Hz   (-20% to +16%)
-  mode 10:  161.0 Hz [simulation]    132 to  186 Hz   (-18% to +15%)
-  mode 11:  196.0 Hz [simulation]    155 to  229 Hz   (-21% to +17%)
+FRAME 1   mass 70.2 g solid, 49 to 74 g printed, 57.0 g at the assumed walls and infill
+  mode  7:  128.6 Hz [simulation]     89 to  169 Hz   (-31% to +31%)   more likely 102 to 150
+  mode  8:  133.5 Hz [simulation]     93 to  174 Hz   (-31% to +31%)   more likely 106 to 155
+  mode  9:  133.5 Hz [simulation]     93 to  174 Hz   (-31% to +31%)   more likely 106 to 155
+  mode 10:  161.0 Hz [simulation]    119 to  208 Hz   (-26% to +29%)   more likely 132 to 186
+  mode 11:  196.0 Hz [simulation]    134 to  258 Hz   (-31% to +31%)   more likely 155 to 229
   what the width is made of, low / high in %, per mode:
     stiffness of the printed plastic, 1.2 to 2.0 GPa      -16.0/ +8.5  -16.0/ +8.5  -16.0/ +8.5  -16.0/ +8.5  -16.0/ +8.5
     infill and voids: none, or 40% gyroid at 1150 kg/m3    +0.0/+13.3   +0.0/+12.7   +0.0/+12.7   +0.0/+12.2   +0.0/+13.3
@@ -13,13 +13,13 @@ FRAME 1   mass 70.2 g solid, 51 to 74 g printed
     print size, +/- 0.2 mm on every thickness              -4.9/ +4.9   -4.7/ +4.7   -4.7/ +4.7   -3.9/ +3.9   -5.0/ +4.9
     Fusion itself, +/- 2%                                  -2.0/ +2.0   -2.0/ +2.0   -2.0/ +2.0   -2.0/ +2.0   -2.0/ +2.0
 
-FRAME 2   mass 79.2 g solid, 59 to 83 g printed
-  mode  7:  128.3 Hz [simulation]    102 to  148 Hz   (-20% to +15%)
-  mode  8:  140.4 Hz [simulation]    114 to  162 Hz   (-19% to +15%)
-  mode  9:  190.3 Hz [simulation]    151 to  220 Hz   (-21% to +16%)
-  mode 10:  206.9 Hz [simulation]    170 to  233 Hz   (-18% to +13%)
-  mode 11:  221.3 Hz [simulation]    181 to  251 Hz   (-18% to +13%)
-  mode 12:  240.1 Hz [simulation]    192 to  278 Hz   (-20% to +16%)
+FRAME 2   mass 79.2 g solid, 57 to 83 g printed, 66.0 g at the assumed walls and infill
+  mode  7:  128.3 Hz [simulation]     89 to  166 Hz   (-31% to +29%)   more likely 102 to 148
+  mode  8:  140.4 Hz [simulation]    101 to  182 Hz   (-28% to +29%)   more likely 114 to 162
+  mode  9:  190.3 Hz [simulation]    131 to  248 Hz   (-31% to +30%)   more likely 151 to 220
+  mode 10:  206.9 Hz [simulation]    157 to  258 Hz   (-24% to +25%)   more likely 170 to 233
+  mode 11:  221.3 Hz [simulation]    167 to  280 Hz   (-24% to +27%)   more likely 181 to 251
+  mode 12:  240.1 Hz [simulation]    167 to  313 Hz   (-30% to +30%)   more likely 192 to 278
   what the width is made of, low / high in %, per mode:
     stiffness of the printed plastic, 1.2 to 2.0 GPa      -16.0/ +8.5  -16.0/ +8.5  -16.0/ +8.5  -16.0/ +8.5  -16.0/ +8.5  -16.0/ +8.5
     infill and voids: none, or 40% gyroid at 1150 kg/m3    +0.0/+11.6   +0.0/+12.0   +0.0/+12.1   +0.0/ +4.9   +0.0/ +6.0   +0.0/+12.2
@@ -34,5 +34,5 @@ FRAME 2 OVER FRAME 1, same change made to both (stick model)
   infill                                   0.978       0.948       0.949     lowest: 143 and 140 Hz
   all thicknesses -0.2 mm                  0.996       0.958       0.960     lowest: 126 and 125 Hz
   all thicknesses +0.2 mm                  0.989       0.956       0.959     lowest: 139 and 138 Hz
-  ring bars 6 mm wide, not 8.5             1.102       0.953       0.962     lowest: 107 and 117 Hz
+  ring bars 6 mm wide, not 8.5             1.098       0.953       0.962     lowest: 106 and 116 Hz
   ring bars 12 mm wide, not 8.5            0.962       0.962       0.963     lowest: 145 and 140 Hz

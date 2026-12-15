@@ -1,7 +1,8 @@
 # Decisions, written before any result
 
 Written 2026-12-15, before the first hand calculation or simulation in this folder was run.
-Nothing below is changed afterwards. If something had to change, it is logged at the bottom with the reason.
+If something had to change, it is logged at the bottom with the reason.
+The times are self-reported: the repository was uploaded in one commit at the end, so its history cannot prove the order.
 
 ## The geometry is a stand-in
 
@@ -70,7 +71,7 @@ Infill, porosity and print direction enter later, in the ranges, as the same cor
 
 ## Ranges
 
-Width comes from five things, each given its own low and high: stiffness of the printed plastic, infill and density, joint looseness, print size, and the error in Fusion itself. They are combined as a root-sum-square because they are independent of each other. Values are in `ranges.py`, set after both Fusion runs and before the report (see the last section).
+Width comes from five things, each given its own low and high: stiffness of the printed plastic, infill and density, joint looseness, print size, and the error in Fusion itself. They were first combined as a root-sum-square. That was replaced after a review (last section). Values are in `ranges.py`, set after both Fusion runs and before the report (see the last section).
 
 Joint looseness only ever lowers a frequency, so the range is lopsided on purpose.
 
@@ -95,3 +96,13 @@ Joint looseness only ever lowers a frequency, so the range is lopsided on purpos
 | Joints | as soft as the bar itself | rigid | Looseness can only lower the note. Covers a frame printed in one piece, not one held by screws. |
 | Print size | -0.2 mm | +0.2 mm | Ordinary desktop-printer accuracy, on every thickness |
 | Fusion itself | -2% | +2% | The mesh limit it had to pass. The worst beam miss was 0.7%. |
+
+## After an outside review, 15 December 2026
+
+- **Ranges are wider.** Each unknown has a low and a high limit, and a root-sum-square of limits leaves out prints that are inside all of them. The low is now every unknown at its low limit together, and the high is the same for highs. Frame 1's lowest note goes from 102-150 to 89-169 Hz. The old band is still printed as "more likely". No input limit was changed.
+- **1141 Hz is withdrawn as a Frame 2 note.** Model C gives it for the lean along the braced sides, but that motion is shared between several notes. The stick model puts them near 604, 906, 1155 and 1412 Hz, and the review's solid model near 596, 901, 1184 and 1405 Hz. The hand result file still shows 1141.
+- **The modulus stays at 1.70 GPa.** The guide's 2.0 would make Frame 1's lowest note 139.4 Hz. Both are inside the range.
+- **The two after-the-fact hand numbers moved to their own table.**
+- **All inputs now live in `inputs.json`**, read by the hand calculations and the Fusion script. The values did not change. The edited Fusion script has not been run in Fusion.
+- **Added:** string swing, cold shrinkage length, brace load share, `test_checks.py`, and errors for a wrong job name or a missing material property.
+- **Left alone:** the stick model counts the spot where the braces cross twice (0.46 g too heavy). Only its ratios are used.

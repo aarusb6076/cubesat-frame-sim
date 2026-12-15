@@ -2,22 +2,30 @@
 
 python hand_calcs.py beam | frame1 | frame2   -> prints and saves results/hand_<name>.txt
 python hand_calcs.py after1 | after2          -> two shapes added after the simulation, not predictions
+python hand_calcs.py extras                   -> string swing, cold shrinkage, brace load share (added after a review)
 Every printed number carries a tag: [hand] or [assumption].
 """
+import json
 import sys
 from datetime import datetime
 from math import pi, sqrt, tan
+from pathlib import Path
 
 import numpy as np
 from scipy.linalg import eigh
 
-# --- assumptions (reasons in DECISIONS.md) -------------------------------------------
-E, RHO, NU = 1.70e9, 1270.0, 0.38        # Pa, kg/m3, -
-W, H, B = 0.100, 0.1135, 0.0085          # outer width, rail length, rail side, m
-T, S, BAR = 0.004, 0.00675, 0.0085       # ring thickness, standoff, ring bar width, m
-BR_W, BR_T = 0.006, 0.0025               # brace width and thickness, m
-V_LAND, STOP, M_PAY = 8.0, 0.05, 1.0     # m/s, m, kg
-SIG_IN, SIG_LAYER = 46e6, 19e6           # in-layer yield, pulling layers apart, Pa
+HERE = Path(__file__).parent
+IN = json.loads((HERE / 'inputs.json').read_text(encoding='utf-8'))  # a missing name stops the run
+mm = lambda name: IN[name + '_mm'] / 1e3
+
+# --- inputs, converted to SI here and nowhere else (reasons in DECISIONS.md) ---------
+E, RHO, NU = IN['E_GPa'] * 1e9, IN['rho_kg_m3'], IN['nu']                  # Pa, kg/m3, -
+W, H, B = mm('frame_width'), mm('rail_length'), mm('rail_side')            # m
+T, S, BAR = mm('ring_thickness'), mm('ring_standoff'), mm('ring_bar_width')
+BR_W, BR_T = mm('brace_width'), mm('brace_thickness')
+V_LAND, STOP, M_PAY = IN['landing_speed_m_s'], mm('stopping_distance'), IN['payload_g'] / 1e3
+SIG_IN, SIG_LAYER = IN['yield_in_layer_MPa'] * 1e6, IN['strength_across_layers_MPa'] * 1e6
+STRING = mm('string_length')
 
 out = []
 
@@ -34,6 +42,28 @@ def free_beam(EI, m_per_L, L):
 
 def clamped_beam(EI, m_per_L, L):
     return 1.875**2 / (2 * pi * L**2) * sqrt(EI / m_per_L)
+
+
+def rails_k(EI, L):
+    """Four rails with both ends held square."""
+    return 4 * 12 * EI / L**3
+
+
+def two_mass(k, m1, m2):
+    return sqrt(k * (m1 + m2) / (m1 * m2)) / (2 * pi)
+
+
+def euler(EI, L, K=1.0):
+    return pi**2 * EI / (K * L)**2
+
+
+def landing_load(v, stop, m):
+    a = v**2 / (2 * stop)
+    return a, m * a
+
+
+def swing(L):
+    return sqrt(9.81 / L) / (2 * pi)
 
 
 def beam():
@@ -90,9 +120,8 @@ def frame(braced):
     say('FREQUENCY A = 4.730^2/(2 pi H^2) sqrt(E I/(m/H))', r['A'], 'Hz')
 
     say('\n4. Model B: two stiff ends on four rails')
-    k_rail = 12 * E * I / h_c**3
-    say('one rail, ends held square, k = 12 E I/L^3, L = clear height', k_rail, 'N/m')
-    k = 4 * k_rail
+    k = rails_k(E * I, h_c)
+    say('one rail, ends held square, k = 12 E I/L^3, L = clear height', k / 4, 'N/m')
     m_clear = 4 * RHO * A * h_c
     m_end = (m - m_clear) / 2 + m_clear * 17 / 70
     say('mass at each end = half of everything else + 17/70 of the clear rails', m_end * 1e3, 'g')
@@ -103,7 +132,7 @@ def frame(braced):
         k_x = k + 4 * k_d * (a_c / Ld)**2
         say('sideways stiffness, braced direction = rails + 4 k cos^2', k_x, 'N/m')
     say('sideways stiffness, open direction = 4 k_rail', k, 'N/m')
-    f_two = lambda K, M: sqrt(K * 2 / M) / (2 * pi)      # k (m1+m2)/(m1 m2) with m1 = m2 = M
+    f_two = lambda K, M: two_mass(K, M, M)
     r['B_y'], r['B_x'] = f_two(k, m_end), f_two(k_x, m_end)
     say('FREQUENCY B, open direction = 1/(2 pi) sqrt(k (m1+m2)/(m1 m2))', r['B_y'], 'Hz')
     if braced:
@@ -181,8 +210,9 @@ def after(braced):
     Same box, same stiffnesses as Model C, no number changed. Corner motion is now u along x, v along y
     and w up and down, with signs that alternate from corner to corner (and from top to bottom for u, v).
     """
+    keep = len(out)
     b = frame(braced)['box']
-    out.clear()
+    del out[keep:]
     a, h, m_bar, m_br = b['a'], b['h'], b['m_bar'], b['m_br']
     s = (b['a_c']**2 / 12) / (a / 2)**2                  # a bar swinging about its middle, share of its mass
     sz = (b['h_c']**2 / 12) / (h / 2)**2
@@ -204,8 +234,7 @@ def after(braced):
 
 def landing(r, A, I, h, K_face, K_X):
     say('\nLANDING')
-    acc = V_LAND**2 / (2 * STOP)
-    F = M_PAY * acc
+    acc, F = landing_load(V_LAND, STOP, M_PAY)
     say('landing speed', V_LAND, 'm/s', 'assumption')
     say('stopping distance', STOP, 'm', 'assumption')
     say('payload mass', M_PAY, 'kg', 'assumption')
@@ -217,7 +246,7 @@ def landing(r, A, I, h, K_face, K_X):
     say('safety factor on in-layer yield', SIG_IN / sig, '')
     r['rail_sigma'], r['rail_defl'] = sig, F * H / (4 * E * A)
     say('shortening = F H/(4 E A)', r['rail_defl'] * 1e3, 'mm')
-    P1 = pi**2 * E * I / H**2
+    P1 = euler(E * I, H)
     say('BUCKLING, one rail, ends pinned and held in line (K = 1), pi^2 E I/H^2', P1, 'N')
     say('  four rails together', 4 * P1, 'N')
     say('  factor over the load', 4 * P1 / F, '')
@@ -261,6 +290,26 @@ def landing(r, A, I, h, K_face, K_X):
         say('  safety factor, pulling layers apart', SIG_LAYER / s, '')
 
 
+def extras():
+    """Added after an outside review on 2026-12-15. None of it changes a predicted frequency."""
+    say('STRING: the frame swinging like a pendulum, f = sqrt(g/L)/(2 pi)')
+    say('string length', STRING, 'm', 'assumption')
+    say('FREQUENCY, all the mass at the knot', swing(STRING), 'Hz')
+    say('FREQUENCY, length measured to the middle of the frame', swing(STRING + H / 2), 'Hz')
+    say('\nCOLD: free shrinkage of one rail, dL = alpha L dT, 25 to -60 C')
+    for cte in (43e-6, 80e-6):
+        say(f'shrinkage, alpha = {cte * 1e6:.0f}e-6 /K', cte * H * 85 * 1e3, 'mm')
+    say('\nBRACES: share of a rail-first landing load, pads pushed straight down')
+    a_c, h_c = W - 2 * B, H - 2 * S - 2 * T
+    Ld = sqrt(a_c**2 + h_c**2)
+    k_br, k_r = 4 * E * BR_W * BR_T / Ld * (h_c / Ld)**2, 4 * E * B * B / h_c
+    share = k_br / (k_br + k_r)
+    say('share carried by the four diagonals', 100 * share, '%')
+    F = landing_load(V_LAND, STOP, M_PAY)[1]
+    say('rail stress left', F / (4 * B * B) * (1 - share) / 1e6, 'MPa')
+    return share
+
+
 def self_check():
     """Limits with known answers."""
     I = B**4 / 12
@@ -272,9 +321,12 @@ def self_check():
 
 
 if __name__ == '__main__':
+    jobs = {'beam': beam, 'frame1': lambda: frame(False), 'frame2': lambda: frame(True),
+            'after1': lambda: after(False), 'after2': lambda: after(True), 'extras': extras}
+    if len(sys.argv) != 2 or sys.argv[1] not in jobs:
+        sys.exit('usage: python hand_calcs.py ' + ' | '.join(jobs))
     self_check()
     what = sys.argv[1]
     say(f'Run {datetime.now():%Y-%m-%d %H:%M:%S}. E = {E / 1e9} GPa, rho = {RHO:.0f} kg/m3, nu = {NU} [assumption]\n')
-    {'beam': beam, 'frame1': lambda: frame(False), 'frame2': lambda: frame(True),
-     'after1': lambda: after(False), 'after2': lambda: after(True)}[what]()
-    open(f'results/hand_{what}.txt', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+    jobs[what]()
+    (HERE / f'results/hand_{what}.txt').write_text('\n'.join(out) + '\n', encoding='utf-8')

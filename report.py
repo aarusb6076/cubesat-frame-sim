@@ -1,12 +1,16 @@
 """Builds report.html, one self-contained page, from the saved results.   python report.py"""
 import base64
+import contextlib
 import html
 import io
 
 from PIL import Image
 
-from ranges import MASS, SIM, combined
+import hand_calcs as h
+from ranges import MASS, SIM, combined, likely, mass_infill, spread
 
+with contextlib.redirect_stdout(io.StringIO()):          # hand numbers come from the code, not from typing
+    H1, H2, SADDLE, TURN = h.frame(False), h.frame(True), h.after(False)[1], h.after(True)[0]
 R = {n: combined(n) for n in (1, 2)}
 F = {n: {m: (f, f * R[n][0][i], f * R[n][1][i], i) for m, f, i in SIM[n]} for n in (1, 2)}
 pct = lambda hand, sim: f'{100 * hand / sim - 100:+.1f}%'.replace('-', '−')
@@ -27,25 +31,25 @@ def pic(n, m):
 
 
 # ---- chart: shape, (frame 1 mode, hand), (frame 2 mode, hand) ----
-LO, HI = 90, 290
+LO, HI = 80, 290
 at = lambda x: 100 * (x - LO) / (HI - LO)
 
 
-def bar(n, m, hand, after=False):
+def bar(n, m, hand=None):
     f, lo, hi, _ = F[n][m]
-    dot = f'<s style="left:{at(hand):.1f}%"{" class=after" if after else ""}></s>'
+    dot = f'<s style="left:{at(hand):.1f}%"></s>' if hand else ''
     return (f'<div class="b f{n}"><em>Frame {n}</em><div class=track><u style="left:{at(lo):.1f}%;width:{at(hi) - at(lo):.1f}%"></u>'
             f'<q style="left:{at(f):.1f}%"></q>{dot}</div><span><b>{f:.1f}</b> {lo:.0f} to {hi:.0f}</span></div>')
 
 
-gone = '<div class="b f2"><em>Frame 2</em><div class=track><p>over 400 Hz →</p></div><span>hand: 1141</span></div>'
-CHART = [('The frame leans along the braced sides', bar(1, 8, 142.63) + gone),
-         ('The frame leans along the open sides', bar(1, 9, 142.63) + bar(2, 7, 135.54)),
-         ('Both rings squash into a diamond', bar(1, 11, 222.25) + bar(2, 9, 211.72)),
-         ('Two rails slide up, two slide down', bar(1, 7, 136.98, True)),
-         ('One end twists against the other', bar(1, 10, 130.53)),
-         ('The two braced panels turn opposite ways', bar(2, 8, 123.84, True)),
-         ('The X braces flex on their own (two notes)', bar(2, 10, 193.65) + bar(2, 11, 193.65))]
+gone = '<div class="b f2"><em>Frame 2</em><div class=track><p>over 590 Hz →</p></div><span>no single note</span></div>'
+CHART = [('The frame leans along the braced sides', bar(1, 8, H1['C_y']) + gone),
+         ('The frame leans along the open sides', bar(1, 9, H1['C_y']) + bar(2, 7, H2['C_y'])),
+         ('Both rings squash into a diamond', bar(1, 11, H1['C_diamond']) + bar(2, 9, H2['C_diamond'])),
+         ('Two rails slide up, two slide down', bar(1, 7)),
+         ('One end twists against the other', bar(1, 10, H1['C_twist'])),
+         ('The two braced panels turn opposite ways', bar(2, 8)),
+         ('The X braces flex on their own (two notes)', bar(2, 10, H2['D']) + bar(2, 11, H2['D']))]
 chart = ''.join(f'<div class=row><h3>{t}</h3><div>{b}</div></div>' for t, b in CHART)
 axis = ''.join(f'<i style="left:{at(x)}%">{x}{" Hz" if x == 250 else ""}</i>' for x in (100, 150, 200, 250))
 
@@ -55,23 +59,36 @@ def line(shape, model, hand, n, m):
     return [f'{m}', shape, model, f'{hand:.1f} Hz', span(n, m, hand), f'{f:.1f} Hz', span(n, m), pct(hand, f)]
 
 
-AFTER = 'C, after'
-T1 = [['', 'Mass', 'volumes', '70.33 g', f'{70.33 * R[1][0][6]:.0f} to {70.33 * R[1][1][6]:.0f}', '70.21 g',
-       f'{MASS[1] * R[1][0][6]:.0f} to {MASS[1] * R[1][1][6]:.0f}', '+0.2%'],
-      line('Two rails slide up, two down (saddle)', AFTER, 136.98, 1, 7), line('Lean, one direction', 'C', 142.63, 1, 8),
-      line('Lean, the other direction', 'C', 142.63, 1, 9), line('End against end twist', 'C', 130.53, 1, 10),
-      line('Rings squash to a diamond', 'C', 222.25, 1, 11),
-      ['8, 9', 'Lean, if the rings were perfectly stiff', 'B', '295.3 Hz', span(1, 8, 295.31), '133.5 Hz', span(1, 8), pct(295.31, 133.48)],
-      ['none', 'Whole frame bends like one beam', 'A', '11,276 Hz', '', 'not seen in modes 7 to 11', '', '']]
-T2 = [['', 'Mass', 'volumes', '79.31 g', f'{79.31 * R[2][0][6]:.0f} to {79.31 * R[2][1][6]:.0f}', '79.19 g',
-       f'{MASS[2] * R[2][0][6]:.0f} to {MASS[2] * R[2][1][6]:.0f}', '+0.2%'],
-      line('Lean along the open sides', 'C', 135.54, 2, 7), line('Braced panels turn opposite ways', AFTER, 123.84, 2, 8),
-      line('Rings squash to a diamond', 'C', 211.72, 2, 9), line('X braces flex, moving opposite ways', 'D', 193.65, 2, 10),
-      line('X braces flex, moving the same way', 'D', 193.65, 2, 11),
-      line('Rings pinch opposite ways (sixth mode)', 'C', 228.09, 2, 12),
-      ['not found', 'Lean along the braced sides', 'C', '1141 Hz', '', 'above 400 Hz', '', ''],
-      ['7', 'Lean, if the rings were perfectly stiff', 'B', '273.1 Hz', span(2, 7, 273.06), '128.3 Hz', span(2, 7), pct(273.06, 128.311)],
-      ['none', 'Whole frame bends like one beam', 'A', '10,619 Hz', '', 'not seen in modes 7 to 12', '', '']]
+def missed(shape, n, m):
+    return [f'{m}', shape, 'none', 'not predicted', '', f'{F[n][m][0]:.1f} Hz', span(n, m), '']
+
+
+def mass(n, hand):
+    g, lo, hi = hand['mass'] * 1e3, R[n][0][6], R[n][1][6]
+    return ['', 'Mass', 'volumes', f'{g:.2f} g', f'{g * lo:.0f} to {g * hi:.0f}', f'{MASS[n]:.2f} g',
+            f'{MASS[n] * lo:.0f} to {MASS[n] * hi:.0f}', pct(g, MASS[n])]
+
+
+T1 = [mass(1, H1), missed('Two rails slide up, two down (saddle)', 1, 7), line('Lean, one direction', 'C', H1['C_y'], 1, 8),
+      line('Lean, the other direction', 'C', H1['C_y'], 1, 9), line('End against end twist', 'C', H1['C_twist'], 1, 10),
+      line('Rings squash to a diamond', 'C', H1['C_diamond'], 1, 11),
+      ['8, 9'] + line('Lean, if the rings were perfectly stiff', 'B', H1['B_y'], 1, 8)[1:],
+      ['none', 'Whole frame bends like one beam', 'A', f"{H1['A']:,.0f} Hz", '', 'not seen in modes 7 to 11', '', '']]
+T2 = [mass(2, H2), line('Lean along the open sides', 'C', H2['C_y'], 2, 7), missed('Braced panels turn opposite ways', 2, 8),
+      line('Rings squash to a diamond', 'C', H2['C_diamond'], 2, 9), line('X braces flex, moving opposite ways', 'D', H2['D'], 2, 10),
+      line('X braces flex, moving the same way', 'D', H2['D'], 2, 11),
+      line('Rings pinch opposite ways (sixth mode)', 'C', H2['C_twist'], 2, 12),
+      line('Lean, if the rings were perfectly stiff', 'B', H2['B_y'], 2, 7),
+      ['none', 'Whole frame bends like one beam', 'A', f"{H2['A']:,.0f} Hz", '', 'not seen in modes 7 to 12', '', '']]
+T3 = [['1'] + line('Two rails slide up, two down (saddle)', 'C', SADDLE, 1, 7), ['2'] + line('Braced panels turn opposite ways', 'C', TURN, 2, 8)]
+T3 = [[r[0], r[1], r[2], r[4], r[6], r[8]] for r in T3]
+
+# ---- ranges, lowest note of each frame ----
+change = lambda lo, hi: f'{100 * lo - 100:+.1f}% to {100 * hi - 100:+.1f}%'.replace('-', '−').replace('+0.0%', '0')
+WIDTH = [[k] + [change(min(p[0], q[0]), max(p[0], q[0])) for p, q in (a, b)]
+         for (k, a), b in zip(spread(1).items(), spread(2).values())]
+WIDTH += [['<b>All at their limits together (the low and high used here)</b>'] + [f'<b>{change(*(x[0] for x in R[n]))}</b>' for n in (1, 2)],
+          ['Where the note more likely lands'] + [change(*(x[0] for x in likely(n))) for n in (1, 2)]]
 
 
 def table(head, rows, cls='stack'):
@@ -135,10 +152,15 @@ count = {k: sum(x[0] == k for _, s in SRC for x in s) for k in WORD}
 logs = ''.join(f'<details><summary>{t}</summary><pre>{esc(open("results/" + f, encoding="utf-8").read())}</pre></details>' for t, f in (
     ('Beam, full hand working', 'hand_beam.txt'), ('Frame 1, full hand working', 'hand_frame1.txt'), ('Frame 2, full hand working', 'hand_frame2.txt'),
     ('Frame 1 saddle, worked out after the simulation', 'hand_after1.txt'), ('Frame 2 panel turn, worked out after the simulation', 'hand_after2.txt'),
+    ('String swing, cold shrinkage and brace load share', 'hand_extras.txt'), ('Stick model', 'stick_model.txt'),
     ('Every number read off Fusion', 'sim_readings.txt'), ('Ranges, full breakdown', 'ranges.txt')))
 
 page = open('report_template.html', encoding='utf-8').read()
-for k, v in dict(chart=chart, axis=axis, t1=table(HEAD, T1), t2=table(HEAD, T2), g1=gallery(1), g2=gallery(2), sources=sources, logs=logs,
+for k, v in dict(chart=chart, axis=axis, t1=table(HEAD, T1), t2=table(HEAD, T2),
+                 t3=table(['Frame', 'Mode', 'Shape', 'Hand, worked out afterwards', 'Simulation', 'Gap'], T3),
+                 width=table(['What is unknown', 'Frame 1', 'Frame 2'], WIDTH), m1=f'{mass_infill(1):.0f}', m2=f'{mass_infill(2):.0f}',
+                 **{f'r{n}': f'{F[n][7][1]:.0f} to {F[n][7][2]:.0f}' for n in (1, 2)},
+                 **{f'w{n}': f'{MASS[n] * R[n][0][6]:.0f} to {MASS[n] * R[n][1][6]:.0f}' for n in (1, 2)}, g1=gallery(1), g2=gallery(2), sources=sources, logs=logs,
                  opened=count['o'], partly=count['p'], unopened=count['n']).items():
     page = page.replace('{{' + k + '}}', str(v))
 assert '{{' not in page

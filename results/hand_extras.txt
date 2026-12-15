@@ -1,0 +1,14 @@
+Run 2026-12-15 21:06:40. E = 1.7 GPa, rho = 1270 kg/m3, nu = 0.38 [assumption]
+
+STRING: the frame swinging like a pendulum, f = sqrt(g/L)/(2 pi)
+string length                                                                       0.5 m        [assumption]
+FREQUENCY, all the mass at the knot                                             0.70497 Hz       [hand]
+FREQUENCY, length measured to the middle of the frame                           0.66807 Hz       [hand]
+
+COLD: free shrinkage of one rail, dL = alpha L dT, 25 to -60 C
+shrinkage, alpha = 43e-6 /K                                                     0.41484 mm       [hand]
+shrinkage, alpha = 80e-6 /K                                                      0.7718 mm       [hand]
+
+BRACES: share of a rail-first landing load, pads pushed straight down
+share carried by the four diagonals                                              7.8326 %        [hand]
+rail stress left                                                                 2.0411 MPa      [hand]

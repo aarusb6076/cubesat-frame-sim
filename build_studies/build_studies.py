@@ -7,6 +7,7 @@ API (adsk.sim), but it is a switched-off preview and returns nothing.
 
 Axes: x and y across the frame, z up the rails, braces on the two y faces. API units: cm, kg.
 """
+import json
 import os
 import traceback
 
@@ -15,9 +16,13 @@ import adsk.fusion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.path.join(HERE, '..', 'results', 'fusion_setup_log.txt')
-E, NU, RHO = 1.70e9, 0.38, 1270.0           # Pa, -, kg/m3: same as hand_calcs.py
-W, H, B, T, S = 10.0, 11.35, 0.85, 0.4, 0.675   # cm, see DECISIONS.md
-BR_W, BR_T = 0.6, 0.25
+with open(os.path.join(HERE, '..', 'inputs.json'), encoding='utf-8') as _f:
+    IN = json.load(_f)                      # the same file hand_calcs.py reads
+E, NU, RHO = IN['E_GPa'] * 1e9, IN['nu'], IN['rho_kg_m3']       # Pa, -, kg/m3
+W, H, B, T, S, BR_W, BR_T = (IN[k + '_mm'] / 10 for k in (      # cm
+    'frame_width', 'rail_length', 'rail_side', 'ring_thickness', 'ring_standoff', 'brace_width', 'brace_thickness'))
+if IN['ring_bar_width_mm'] != IN['rail_side_mm']:
+    raise ValueError('this script only builds ring bars as wide as the rails')
 
 app = adsk.core.Application.get()
 
@@ -49,6 +54,8 @@ def diagonal(y0, y1, sign):
 
 
 def build_body(job, root):
+    if job not in ('beam', 'frame1', 'frame2'):
+        raise ValueError(f'job.txt says {job!r}: use beam, frame1 or frame2')
     if job == 'beam':
         return root.bRepBodies.add(box(0, 20, -0.425, 0.425, -0.2, 0.2))
     tmp = adsk.fusion.TemporaryBRepManager.get()
@@ -101,8 +108,11 @@ def petg(design):
     mat = design.materials.addByCopy(base, 'PETG printed upright (stand-in)')
     want = {'structural_Young_modulus': E, 'structural_Shear_modulus': E / (2 * (1 + NU)),
             'structural_Poisson_ratio': NU, 'structural_Density': RHO,
-            'structural_Minimum_yield_stress': 46e6}
+            'structural_Minimum_yield_stress': IN['yield_in_layer_MPa'] * 1e6}
     log(f'template material: {base.name}')
+    missing = set(want) - {p.id for p in mat.materialProperties}
+    if missing:
+        raise ValueError(f'the template material has no {missing}: it would keep its ABS values')
     for prop in mat.materialProperties:
         if prop.id in want:
             units, before = prop.units, prop.value

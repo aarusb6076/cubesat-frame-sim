@@ -7,7 +7,8 @@ Frame 1: 70.33 g
   mode 11:   206.6 Hz  diamond
   mode 12:   293.1 Hz  saddle
   with the rails free to twist along their length: 106.0 local (corners still), 106.0 local (corners still), 106.0 local (corners still), 106.1 local (corners still), 128.3 twist
-  with joints as soft as the bar itself: 117.1 saddle, 121.5 lean x, 121.5 lean y, 151.7 twist, 181.2 diamond
+  with joints as soft as the bar itself: 117.1 saddle, 121.5 lean y, 121.5 lean x, 151.7 twist, 181.2 diamond
+  a lean along the braced sides is carried by: 137 Hz (66%), 137 Hz (32%)
 
 Frame 2: 79.77 g
   mode 7:   131.5 Hz  lean y
@@ -16,3 +17,4 @@ Frame 2: 79.77 g
   mode 10:   198.2 Hz  diamond
   mode 11:   199.5 Hz  local (corners still)
   mode 12:   246.5 Hz  saddle
+  a lean along the braced sides is carried by: 1412 Hz (34%), 906 Hz (28%), 604 Hz (25%), 1155 Hz (6%)

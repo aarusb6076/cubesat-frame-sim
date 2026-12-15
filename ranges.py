@@ -3,15 +3,17 @@
     python ranges.py        prints and saves results/ranges.txt
 
 Each unknown is put into the stick model (beam_model.py) on its own. Only the percentage it moves each
-mode by is kept, and that is applied to the Fusion number. Lows and highs are combined separately as a
-root-sum-square, because the unknowns have nothing to do with each other.
+mode by is kept, and that is applied to the Fusion number. The published low has every unknown at its low
+limit at once, and the published high has every one at its high limit. The narrower root-sum-square band
+is printed beside it: it is where the note more likely lands, not a limit.
 """
 from math import sqrt
 
 import numpy as np
+from scipy.optimize import linear_sum_assignment
 
 from beam_model import frame
-from hand_calcs import B, BR_T, E, RHO, T
+from hand_calcs import B, BR_T, E, HERE, RHO, T
 
 # Fusion, 1.5 mm mesh, Hz, with the matching mode number in the stick model
 SIM = {1: [(7, 128.556, 0), (8, 133.475, 1), (9, 133.486, 2), (10, 161.006, 3), (11, 196.001, 4)],
@@ -44,9 +46,12 @@ def resized(d):
 
 def tracked(braced, **change):
     """Frequencies after a change, in the order of the unchanged frame's modes (matched by shape)."""
-    f0, v0, _, m0 = frame(braced)
-    f, v, _, m = frame(braced, **change)
-    best = np.abs(v0.T @ v / np.linalg.norm(v0, axis=0)[:, None] / np.linalg.norm(v, axis=0)).argmax(1)
+    f0, v0, _, m0, _ = frame(braced)
+    f, v, _, m, _ = frame(braced, count=12, **change)            # spare modes, in case a shape moves up the list
+    match = np.abs(v0.T @ v / np.linalg.norm(v0, axis=0)[:, None] / np.linalg.norm(v, axis=0))
+    row, best = linear_sum_assignment(-match)            # one new mode for each old one
+    if match[row, best].min() < 0.7:                     # two leans at one frequency may mix, down to 0.707
+        raise ValueError(f'lost track of a mode shape: {best}, overlap {match[row, best].round(2)}')
     return f[best] / f0, m / m0
 
 
@@ -66,9 +71,20 @@ def spread(n):
 
 
 def combined(n):
+    """Every unknown at its low limit together, and every one at its high limit together."""
+    s = spread(n).values()
+    return np.prod([np.minimum(lo, hi) for lo, hi in s], 0), np.prod([np.maximum(lo, hi) for lo, hi in s], 0)
+
+
+def likely(n):
     s = spread(n).values()
     return (1 - np.sqrt(sum(np.minimum(lo - 1, hi - 1).clip(max=0)**2 for lo, hi in s)),
             1 + np.sqrt(sum(np.maximum(lo - 1, hi - 1).clip(min=0)**2 for lo, hi in s)))
+
+
+def mass_infill(n):
+    """The frame's mass at the assumed print settings, plastic at full density, g."""
+    return MASS[n] * tracked(n == 2, rail=RAIL_P, bar=BAR_P)[1]
 
 
 def self_check():
@@ -83,11 +99,12 @@ if __name__ == '__main__':
     out = [f'Printed against solid, (stiffness, mass): rail {RAIL_P[0]:.3f}, {RAIL_P[1]:.3f}; '
            f'ring bar {BAR_P[0]:.3f}, {BAR_P[1]:.3f}; brace 1, 1   [assumption: 4 walls, 5 skins, 40% gyroid]']
     for n in (1, 2):
-        lo, hi = combined(n)
-        out += ['', f'FRAME {n}   mass {MASS[n]:.1f} g solid, {MASS[n] * lo[6]:.0f} to {MASS[n] * hi[6]:.0f} g printed']
+        (lo, hi), (a, b) = combined(n), likely(n)
+        out += ['', f'FRAME {n}   mass {MASS[n]:.1f} g solid, {MASS[n] * lo[6]:.0f} to {MASS[n] * hi[6]:.0f} g printed, '
+                f'{mass_infill(n):.1f} g at the assumed walls and infill']
         for mode, f, i in SIM[n]:
             out.append(f'  mode {mode:>2}: {f:6.1f} Hz [simulation]   {f * lo[i]:4.0f} to {f * hi[i]:4.0f} Hz'
-                       f'   ({100 * lo[i] - 100:+.0f}% to {100 * hi[i] - 100:+.0f}%)')
+                       f'   ({100 * lo[i] - 100:+.0f}% to {100 * hi[i] - 100:+.0f}%)   more likely {f * a[i]:.0f} to {f * b[i]:.0f}')
         out.append('  what the width is made of, low / high in %, per mode:')
         for k, (a, b) in spread(n).items():
             out.append(f'    {k:<54}' + '  '.join(f'{100 * a[i] - 100:+5.1f}/{100 * b[i] - 100:+5.1f}' for _, _, i in SIM[n]))
@@ -100,4 +117,4 @@ if __name__ == '__main__':
         out.append(f'  {k:<34}{two.min() / one.min():12.3f}{two[0] / one[1]:12.3f}{two[3] / one[4]:12.3f}'
                    f'     lowest: {one.min():.0f} and {two.min():.0f} Hz')
     print('\n'.join(out))
-    open('results/ranges.txt', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+    (HERE / 'results/ranges.txt').write_text('\n'.join(out) + '\n', encoding='utf-8')

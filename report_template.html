@@ -27,7 +27,7 @@ small{font-size:14px;color:var(--soft)}
 .b span{white-space:nowrap;color:var(--soft);font-variant-numeric:tabular-nums}.b span b{color:var(--ink);font-weight:600}
 .track{position:relative;height:18px;background:var(--wash)}.track p{margin:0;text-align:right;font-size:14px;line-height:18px;color:var(--c);font-weight:600;padding-right:4px}
 .track u{position:absolute;inset-block:0;background:var(--c);opacity:.42}.track q{position:absolute;inset-block:-4px;width:4px;margin-left:-2px;background:var(--c);quotes:none}
-.track s{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}.track s.after{border-radius:0;transform:rotate(45deg)}
+.track s{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
 .axis{position:relative;height:24px;margin:0 144px 0 344px;font-size:14px;color:var(--soft)}.axis i{position:absolute;font-style:normal;transform:translateX(-50%);white-space:nowrap}
 .key{margin-top:14px;font-size:15px;color:var(--soft);max-width:none}
 .scroll{overflow-x:auto;margin:8px 0 18px}table{border-collapse:collapse;width:100%;font-size:15.5px;font-variant-numeric:tabular-nums}
@@ -50,26 +50,31 @@ details{border-top:1px solid var(--rule)}summary{padding:11px 0;cursor:pointer;f
 <h1>The braces make Frame 2 far stiffer in one direction, and no stiffer in the other</h1>
 <p class="lead">Frame 1 is four rails and two square rings. Frame 2 adds an X brace to two opposite sides. Pushed along its braced sides, Frame 2 is about 67 times harder to lean over <span class="tag">hand</span>. Pushed along its open sides, it is as soft as Frame 1. So both frames should ring at almost the same lowest note, 128.6 and 128.3 Hz <span class="tag">simulation</span>, and that note alone cannot show which frame is stiffer.</p>
 <div style="margin-top:26px">{{chart}}<div class="axis">{{axis}}</div></div>
-<p class="key">Upright line and bold number: simulation, solid plastic. Coloured bar: low to high for a real print. Circle: hand calculation made first. Diamond: hand number worked out after the simulation.</p>
+<p class="key">Upright line and bold number: simulation, solid plastic. Coloured bar: low to high for a real print. Circle: hand calculation made first. No circle: no hand model predicted that shape.</p>
 <div class="sure">
-<div><b>Very sure</b><p>Frame 2 is stiffer along its braced sides. That lean leaves the 130 Hz region completely: 1141 Hz by hand, and no such shape below 400 Hz in the simulation.</p></div>
+<div><b>Very sure</b><p>Frame 2 is stiffer along its braced sides. That lean leaves the 130 Hz region completely. It stops being one note and spreads over several, all above 590 Hz.</p></div>
 <div><b>Too close to call</b><p>Which frame has the higher lowest note. They differ by 0.2%, less than the 1.1% the mesh alone moves them. It also depends on the ring bar width, which I had to assume.</p></div>
-<div><b>Within about 20%</b><p>The exact frequencies. The plastic’s real stiffness is the biggest unknown, and nothing has been printed, weighed or tapped yet.</p></div>
+<div><b>Within about 30%</b><p>The exact frequencies, if the real frame has these dimensions. The plastic’s real stiffness is the biggest unknown, and nothing has been printed, weighed or tapped yet.</p></div>
 </div>
 </header>
 <nav class="scroll" aria-label="Sections" style="margin:0"><a href="#compare">Comparison</a><a href="#shapes">Shapes</a><a href="#gaps">Gaps</a><a href="#proof">Beam and mesh</a><a href="#ranges">Ranges</a><a href="#landing">Landing</a><a href="#working">Working</a><a href="#unproven">Not proven</a><a href="#sources">Sources</a></nav>
 
-<section><h2>These frames are stand-ins for your CAD</h2>
+<section><h2>Every number here is for stand-in frames</h2>
 <p>I could not find the real Frame 1 and Frame 2 files on the laptop, in Google Drive or in Fusion. I built both from the numbers in your execution guide: Version A as Frame 1, Version B as Frame 2. The method is ready to rerun on the real files.</p>
-<p>The dimension to check first is the <b>width of the ring bars</b>. The guide does not give it, so I used 8.5 mm <span class="tag">assumption</span>. At 6 mm, Frame 2’s lowest note would be about 10% above Frame 1’s. At 12 mm it would be about 4% below.</p>
+<p>The dimension to check first is the <b>width of the ring bars</b>. The guide does not give it, so I used 8.5 mm <span class="tag">assumption</span>. At 6 mm, Frame 2’s lowest note would be about 10% above Frame 1’s, which flips the order. At 12 mm it would be about 4% below.</p>
 </section>
 
 <section id="compare"><h2>Hand against simulation</h2>
 <p>Each row compares the same shape of movement. “Gap” is how far the hand number sits above (+) or below (−) the simulation. Shapes are counted from mode 7, because the first six are the loose frame drifting and turning at 0 Hz.</p>
 <h3>Frame 1, the baseline</h3>{{t1}}
 <h3>Frame 2, with X braces on two sides</h3>{{t2}}
-<p><b>C, after</b> means the hand number was worked out once the simulation had shown me a shape I had missed. It uses the same stiffness values as model C with nothing adjusted, but it is not a prediction. The ranges on hand numbers cover the print, not the simplifications in the hand model. Those show up as the gap.</p>
-<p><b>Predicted stiffer: Frame 2</b>, because of one direction only. Leaning stiffness is 47 N·m per radian for Frame 1 in both directions and for Frame 2 along its open sides, and 3,174 N·m per radian for Frame 2 along its braced sides <span class="tag">hand</span>.</p>
+<h3>Two shapes the hand models missed</h3>
+<p>These hand numbers were worked out once the simulation had shown me the shapes, so they are not predictions. They use model C’s stiffness values with nothing adjusted.</p>{{t3}}
+<h3>Why Frame 2 has no single note for the braced lean</h3>
+<p>Model C gives 1141 Hz for that lean, and an earlier version of this report showed it as Frame 2’s note. That was wrong. An outside review found it, and the stick model agrees: the motion is shared between notes near 604, 906, 1155 and 1412 Hz <span class="tag">stick model</span>. The braces make the frame so stiff that way that the rails and braces bend on their own first.</p>
+<h3>Which is stiffer</h3>
+<p>The ranges on hand numbers cover the print, not the simplifications in the hand model. Those show up as the gap.</p>
+<p><b>Predicted stiffer: Frame 2</b>, because of one direction only. Leaning stiffness is 47 N·m per radian for Frame 1 in both directions and for Frame 2 along its open sides, and 3,174 N·m per radian for Frame 2 along its braced sides <span class="tag">hand</span>. The stick model gives 73 times instead of 67.</p>
 </section>
 
 <section id="shapes" class="dark"><h2>The shapes each frame rings in</h2>
@@ -108,20 +113,15 @@ details{border-top:1px solid var(--rule)}summary{padding:11px 0;cursor:pointer;f
 </section>
 
 <section id="ranges"><h2>Most of the width comes from the plastic itself</h2>
-<p>Each unknown was changed on its own in the stick model, and the results combined as independent errors. The figures are for each frame’s lowest note. All five inputs are assumptions, and I set them after the simulations had run. None was picked to make hand and simulation agree.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>What is unknown</th><th>From and to</th><th>Frame 1</th><th>Frame 2</th></tr></thead><tbody>
-<tr><td>Stiffness of the printed plastic</td><td>1.2 to 2.0 GPa, around 1.70</td><td>−16.0% to +8.5%</td><td>−16.0% to +8.5%</td></tr>
-<tr><td>Infill and tiny voids</td><td>solid, to 4 walls with 40% gyroid</td><td>0 to +13.3%</td><td>0 to +11.6%</td></tr>
-<tr><td>Give in the joints</td><td>rigid, to as soft as the bar itself</td><td>−11.6% to 0</td><td>−11.5% to 0</td></tr>
-<tr><td>Print size</td><td>0.2 mm either way on each thickness</td><td>±4.9%</td><td>±4.6%</td></tr>
-<tr><td>Fusion itself</td><td>the mesh limit it had to pass</td><td>±2%</td><td>±2%</td></tr>
-<tr><td><b>Together</b></td><td></td><td><b>−20% to +17%</b></td><td><b>−20% to +15%</b></td></tr></tbody></table></div>
+<p>Each unknown was changed on its own in the stick model. The low puts every unknown at its low limit at once, and the high puts every one at its high limit, so a print inside all five limits should land inside the range. All five limits are assumptions, set after the simulations had run. The figures are for each frame’s lowest note.</p>
+{{width}}
+<p>The ring bar width is not in here, because it is a missing dimension and not a printing error. At 6 mm the stick model drops Frame 1’s lowest note from 132.5 to 106 Hz. At 12 mm it rises to 145 Hz. Your real CAD settles it.</p>
 <p>The frames share a printer and a plastic, so most of this moves both notes together. With any one of the print unknowns changed on both frames, Frame 2’s lowest note stayed between 0.978 and 0.996 of Frame 1’s.</p>
-<p>The printed mass range is wide, 51 to 74 g for Frame 1 and 59 to 83 g for Frame 2, because the main numbers treat the frame as solid. Weighing each print would settle much of the infill question before anyone taps it.</p>
+<p>The printed mass range is wide, {{w1}} g for Frame 1 and {{w2}} g for Frame 2, because the main numbers treat the frame as solid. With four walls and 40% infill, expect about {{m1}} g and {{m2}} g. Weighing each print would settle much of the infill question before anyone taps it.</p>
 </section>
 
 <section id="landing"><h2>At the landing load I assumed, neither frame passes</h2>
-<p>A 1 kg payload landing at 8 m/s and stopping in 50 mm <span class="tag">assumption</span> gives 640 m/s², about 65 g, and a load of 640 N <span class="tag">hand</span>. The target is a safety factor of 3.</p>
+<p>A 1 kg payload landing at 8 m/s and stopping in 50 mm <span class="tag">assumption</span> gives 640 m/s², about 65 g, and a load of 640 N <span class="tag">hand</span>. The frame’s own weight would add 1.5% and is left out. The target is a safety factor of 3.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>Hand, both frames</th><th>Simulation, Frame 1</th><th>Simulation, Frame 2</th><th>Safety factor</th></tr></thead><tbody>
 <tr><td>On its rail ends: stress in mid-rail</td><td>2.21 MPa</td><td>2.19 to 2.20 MPa</td><td>1.93 to 2.08 MPa</td><td>About 21. Passes</td></tr>
 <tr><td>On its rail ends: highest stress anywhere</td><td>not calculated</td><td>3.70 MPa</td><td>4.24 MPa</td><td>12.4 and 10.8. Passes</td></tr>
@@ -143,11 +143,11 @@ details{border-top:1px solid var(--rule)}summary{padding:11px 0;cursor:pointer;f
 <section id="working"><h2>Hand working and choices</h2>
 <div class="two"><div><h3>The four hand models</h3>
 <dl><dt>A: the whole frame as one free beam</dt><dd>f = 4.730² ÷ (2πH²) × √(EI ÷ (m/H)). Frame 1: 11,276 Hz. Frame 2: 10,619 Hz.</dd>
-<dt>B: two stiff ends joined by four bending rails</dt><dd>k = 4 × 12EI/L³ = 45,585 N/m, and f = 1/(2π) × √(k(m₁+m₂)/(m₁m₂)). Each end takes 24.3% of the clear rail mass, because the middle of a bending rail stands still. Frame 1: 295.3 Hz. Frame 2: 273.1 Hz open, 823.9 Hz braced.</dd>
+<dt>B: two stiff ends joined by four bending rails</dt><dd>k = 4 × 12EI/L³ = 45,585 N/m, and f = 1/(2π) × √(k(m₁+m₂)/(m₁m₂)). Each end takes 24.3% of the clear rail mass, because the middle of a bending rail stands still. Frame 1: 295.3 Hz. Frame 2: 273.1 Hz open, 823.8 Hz braced.</dd>
 <dt>C: an open box where rails and ring bars both bend</dt><dd>My addition. One open side resists leaning with 23.6 N·m per radian, and the frame can turn back against the lean because nothing holds it.</dd>
 <dt>D: one brace on its own</dt><dd>The beam formula with both ends held, over 124 mm. 193.7 Hz.</dd></dl></div>
 <div><h3>Numbers I chose</h3><div class="scroll"><table><thead><tr><th>Assumption</th><th>Value</th><th>Why</th></tr></thead><tbody>
-<tr><td>Stiffness</td><td>1.70 GPa</td><td>Measured for PETG printed upright, as the rails are. In-layer is 1.94.</td></tr>
+<tr><td>Stiffness</td><td>1.70 GPa</td><td>Measured for PETG printed upright, as the rails are. In-layer is 1.94. Your guide says 2.0, which would make Frame 1’s lowest note 139.4 Hz.</td></tr>
 <tr><td>Density</td><td>1270 kg/m³</td><td>Ultimaker data sheet and your guide</td></tr>
 <tr><td>Strength in a layer</td><td>46 MPa</td><td>Data sheet headline</td></tr>
 <tr><td>Strength across layers</td><td>19 MPa</td><td>About 40% of the headline</td></tr>
@@ -163,11 +163,12 @@ details{border-top:1px solid var(--rule)}summary{padding:11px 0;cursor:pointer;f
 <li>The plastic’s stiffness in your print. Data sheets pull slowly, and plastic is often stiffer when it vibrates.</li>
 <li>Frames held together with screws. The ranges assume one printed piece, and loose screws could lower the notes further.</li>
 <li>What a phone will hear. Notes near 130 Hz are low for a phone microphone, and a tap may not excite every shape.</li>
-<li>Frame 2’s lean along its braced sides. 1141 Hz is a hand number only, with no simulated shape beside it.</li>
+<li>Where Frame 2’s braced lean rings. The Fusion run stopped at 592 Hz, so the notes above that come from the stick model and the review’s solid model.</li>
+<li>That the hand numbers came before the simulation. The times in the result files are written by the code itself, and the project was uploaded in one go at the end. For the real CAD, commit each step as it happens.</li>
 <li>The stresses, as firmly as the notes. The mesh check covered frequency only.</li>
 <li>Folding in a real landing. The simulation uses a perfectly straight frame and a steady push. A real one is slightly bent and gets a short knock.</li>
 <li>The effect of the payload and the folding panels on the notes. Both frames were modelled empty.</li>
-<li>That Fusion’s answers hold in another tool. My only cross-check is the stick model, which I wrote after seeing Frame 1’s results.</li></ol>
+<li>The landing results in another tool. The notes do hold: the review’s separate solid model matched 22 Fusion notes within 0.3%. Nobody has repeated the stress and folding runs.</li></ol>
 </section>
 
 <section id="sources"><h2>Sources</h2>
