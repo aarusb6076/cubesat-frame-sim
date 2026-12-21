@@ -110,3 +110,31 @@ Joint looseness only ever lowers a frequency, so the range is lopsided on purpos
 ## Commit order from here on
 
 Each of these gets its own commit before the next one starts: decisions, then hand results, then Fusion readings. The commit times are then the evidence that the prediction came first. This does not cover any of the work above.
+
+## Decisions from the project lead, 21 December 2026
+
+Written before the new CAD arrived and before any result from it.
+
+- **Modulus stays at 1.70 GPa.** 2.0 GPa is reported beside it as a side figure only. It is not used for the headline numbers or the range.
+- **The frames will be printed at 100% infill.** The "infill and voids" line is removed from the error range, and so is the 4-wall, 40% infill mass estimate. Small voids between the printed lines still exist even at 100%. They are not modelled. If the printed mass comes out more than 3% below the CAD mass, this decision needs another look.
+- **Frame 2 is being redesigned** because the current braces leave the lowest note unchanged. Nothing is rerun until the new STEP files arrive. Then everything is rerun on them, in the commit order above.
+
+## How the Frame 2 / Frame 1 ratio will be predicted
+
+Fixed now, before any number exists for the new frames.
+
+- **The claim:** Frame 2's lowest elastic frequency divided by Frame 1's. Each frame's own lowest mode is used, whatever its shape. The mode shapes are named beside the ratio, because the tap test may excite a different one.
+- **Central value:** from the two Fusion runs, with the same mesh size, mesh settings and material.
+- **Range:** each unknown below is applied to both frames at once in the stick model, and the ratio is recomputed. The low uses each unknown at its worst for the ratio, multiplied together, the same rule as the absolute ranges. RSS is printed beside it as the more likely band.
+
+| Unknown | Cancels in the ratio? | Why |
+|---|---|---|
+| Plastic stiffness E | Fully | Every frequency scales by sqrt(E), so the ratio does not move |
+| Density, solid print | Fully | Every frequency scales by 1/sqrt(rho) |
+| Print size ±0.2 mm, same printer bias on both | Partly | The same thickness change, but braces and rails respond differently. The size of what is left comes from the stick model. |
+| Joint softness | Partly | The same joint stiffness on both, but Frame 2 has more joints (the brace ends). The size of what is left comes from the stick model. |
+| Fusion's own error | Mostly | Same mesher and settings. What is left is taken as the difference in mesh convergence between the two frames, 3 mm against 1.5 mm. |
+| One print against another (warp, layer bonding) | No | Two separate prints have independent random errors. Kept at ±2% per frame and combined. |
+| CAD dimensions against the print | No | Not a printing error. If the frames are not printed from the files analysed, the claim does not hold. |
+
+On the stand-in frames, the joint and size changes kept the ratio between 0.989 and 0.996, against about ±30% for the absolute notes. So the ratio range is expected to be a few percent wide, mostly from print-to-print variation.
