@@ -1,0 +1,20 @@
+Readings from Autodesk Fusion 2707.1.38, cloud solver "ADS NASTRAN VERSION 20.2.0.23". All [simulation].
+Taken from the solver output files Fusion exports. Solved 22 December 2026, 21:15 to 21:31 local time, after the prediction commit f57604d.
+Fusion files "cubesat-sim C01 v2" and "cubesat-sim C02 v2". No supports, no loads, parabolic tetrahedra with curved edges, solid PETG 1.94 GPa.
+
+C01 3 mm, 12 modes: 40507 nodes, 21747 elements, mesh mass 70.509 g; modes 1-6 at most 1.4e-05 Hz; then 7 = 142.084, 8 = 149.156, 9 = 149.184, 10 = 177.066, 11 = 214.071, 12 = 307.379 Hz
+C01 1.5 mm, 12 modes: 140706 nodes, 82894 elements, mesh mass 70.504 g; modes 1-6 at most 1.4e-05 Hz; then 7 = 141.415, 8 = 148.464, 9 = 176.022, 10 = 213.502, 11 = 306.324, 12 = 434.820 Hz
+C01 1.5 mm, 16 modes: 140706 nodes, 82894 elements, mesh mass 70.504 g; modes 1-6 at most 1.4e-05 Hz; then 7 = 141.414, 8 = 148.462, 9 = 148.472, 10 = 176.022, 11 = 213.502, 12 = 306.323, 13 = 431.774, 14 = 434.505, 15 = 451.306, 16 = 551.604 Hz
+C02 3 mm, 12 modes: 49974 nodes, 26214 elements, mesh mass 84.307 g; modes 1-6 at most 1.1e-05 Hz; then 7 = 203.986, 8 = 216.494, 9 = 266.868, 10 = 280.147, 11 = 289.060, 12 = 470.967 Hz
+C02 3 mm, 16 modes: 49974 nodes, 26214 elements, mesh mass 84.307 g; modes 1-6 at most 1.1e-05 Hz; then 7 = 203.986, 8 = 216.494, 9 = 266.868, 10 = 280.147, 11 = 289.018, 12 = 289.061, 13 = 470.938, 14 = 472.243, 15 = 477.499, 16 = 563.521 Hz
+C02 1.5 mm, 12 modes: 177988 nodes, 102186 elements, mesh mass 84.298 g; modes 1-6 at most 1.7e-05 Hz; then 7 = 203.216, 8 = 215.532, 9 = 263.816, 10 = 276.543, 11 = 285.162, 12 = 285.208 Hz
+
+THE SOLVER SKIPPED ONE NOTE OF A TWIN PAIR, TWICE. Both frames are the same from the front and from the side, so sideways shapes come in equal pairs.
+C01 1.5 mm with 12 modes gave only one lean (148.464) where 3 mm gave two (149.157, 149.184). C02 3 mm with 12 modes gave 289.060 once where 1.5 mm gave two.
+Both were run again as copies with 16 modes: the twins are there, and the other notes agree within 0.03 Hz, except the last one of the 12-mode C01 run
+(434.820, now 434.505; that run also skipped 431.774). The 16-mode runs are the ones used. The lowest note was not affected.
+
+SHAPES, read off the pictures (1.5 mm)
+C01  7 saddle: diagonally opposite rails slide up while the other two slide down, ring bars bend in an S   8 sideways lean (9 not looked at, taken as its twin from the equal note)   10 twist, top ring against bottom, mid-rails still
+C02  7 diamond: both rings squash the same way, rails bow outwards in the middle   8 both rings squash opposite ways with the rails sliding, strap crossings still
+     9, 10 all four X braces flex like drum skins, frame almost still   11 the X braces of one pair of opposite sides only   12 not looked at, taken as its twin from the equal note

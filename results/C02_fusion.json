@@ -1,0 +1,47 @@
+{
+ "step_sha256": "13fa8169ddffadfbf5532c480baba4be8334b3ae008bf47060485e13cf2de986",
+ "E_GPa": 1.94,
+ "nu": 0.38,
+ "rho_kg_m3": 1270,
+ "mass_g": 84.2943,
+ "first_six_max_Hz": 1.685704e-05,
+ "fusion": "2707.1.38",
+ "solver": "ADS NASTRAN 20.2.0.23, cloud",
+ "solved": "2026-12-22, 21:15 to 21:31 local",
+ "meshes": [
+  {
+   "size_mm": 3,
+   "modes_asked": 16,
+   "nodes": 49974,
+   "elements": 26214,
+   "mesh_mass_g": 84.307,
+   "notes_Hz": [
+    203.986,
+    216.494,
+    266.868,
+    280.147,
+    289.018,
+    289.061,
+    470.938,
+    472.243,
+    477.499,
+    563.521
+   ]
+  },
+  {
+   "size_mm": 1.5,
+   "modes_asked": 12,
+   "nodes": 177988,
+   "elements": 102186,
+   "mesh_mass_g": 84.298,
+   "notes_Hz": [
+    203.216,
+    215.532,
+    263.816,
+    276.543,
+    285.162,
+    285.208
+   ]
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+
+=== C01, C01_v2_frame.step ===
+material structural_Density: 1060.0 -> 1270.0 KilogramPerCubicMeter
+material structural_Poisson_ratio: 0.38 -> 0.38 Unitless
+material structural_Shear_modulus: 805000.0 -> 702898.5507246378 Kilopascal
+material structural_Young_modulus: 2240000.0 -> 1940000.0 Kilopascal
+volume 55.51488 cm3, density 1270.0 kg/m3, mass 70.5039 g, faces 104
+done
+
+=== C02, C02_v2_frame.step ===
+material structural_Density: 1060.0 -> 1270.0 KilogramPerCubicMeter
+material structural_Poisson_ratio: 0.38 -> 0.38 Unitless
+material structural_Shear_modulus: 805000.0 -> 702898.5507246378 Kilopascal
+material structural_Young_modulus: 2240000.0 -> 1940000.0 Kilopascal
+volume 66.37350 cm3, density 1270.0 kg/m3, mass 84.2943 g, faces 208
+done
