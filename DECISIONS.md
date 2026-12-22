@@ -208,3 +208,13 @@ Two mistakes of mine were found and fixed. Neither was found by comparing with a
 
 `results/known_answer.txt` shows both models on the stand-ins. Both come out mostly high. That is left as it is.
 The stick model is the headline of the prediction, because it was closer on the stand-ins. The hand model is printed beside it.
+
+## While simulating
+
+- **The solver skipped one note of an equal pair, twice.** These frames look the same from the front and the side, so sideways shapes come in pairs. C01 at 1.5 mm and C02 at 3 mm, with 12 modes, each listed only one of a pair. The calculations have both, which is how it was noticed. Both were run again with 16 modes and the missing notes appeared. The lowest note moved by 0.001 Hz or less. The 16-mode runs are the ones used. All the readings are in `results/sim_readings.txt`.
+- Fusion had updated itself from 2706.1.17 to 2707.1.38 since version 1. The version 1 frames were not rerun in the new one.
+
+## After simulating
+
+- The reasons for the gaps were tested in the stick model after the Fusion results were known. They are explanations, not predictions, and no model or material number was changed because of them.
+- `report.py` holds sentences about C01 and C02. The calculations take any frame, the report's sentences do not.
