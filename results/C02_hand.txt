@@ -1,0 +1,44 @@
+FRAME C02, by hand. Run 2026-12-22 15:31:48.
+E = 1.94 GPa, rho = 1270 kg/m3, nu = 0.38, solid plastic, hanging free [assumption]
+
+1. Sizes
+rail axis spacing a                                                              0.0915 m        [hand]
+ring middle to ring middle h                                                      0.096 m        [hand]
+rail area, outer edge rounded                                                7.2035e-05 m2       [hand]
+rail second moment, outer edge rounded                                       4.3153e-10 m4       [hand]
+ring bar bending up and down, w t^3/12                                       4.5333e-11 m4       [hand]
+ring bar bending in its own plane, t w^3/12                                  2.0471e-10 m4       [hand]
+clear length of a ring bar                                                        0.083 m        [hand]
+  length of a plain bar that bends as much, up and down                        0.080876 m        [hand]
+  the same, in its own plane                                                   0.081849 m        [hand]
+
+2. Mass
+four rails                                                                       41.534 g        [hand]
+eight ring bars, radii and holes included                                         28.97 g        [hand]
+straps                                                                           13.789 g        [hand]
+MASS                                                                             84.293 g        [hand]
+
+3. Stiffness
+rail term p = I/h                                                            4.4951e-09 m3       [hand]
+ring term q = I a^2/L^3                                                      7.1748e-10 m3       [hand]
+one side leaning over, rails and bars only, K = 24 E p q/(p+q)                   28.808 N m/rad  [hand]
+one ring squashing to a diamond, K = 12 E q_in                                   72.763 N m/rad  [hand]
+twisting one ring bar, G J/L                                                     1.0822 N m/rad  [hand]
+twisting one rail, G J/h                                                         5.3827 N m/rad  [hand]
+one strap: free length between its corner radii                                 0.10649 m        [hand]
+straps on side x+ against lean, sum of (E A/L)(h a/L)^2                            1251 N m/rad  [hand]
+straps on side x- against lean, sum of (E A/L)(h a/L)^2                            1251 N m/rad  [hand]
+straps on side y+ against lean, sum of (E A/L)(h a/L)^2                            1251 N m/rad  [hand]
+straps on side y- against lean, sum of (E A/L)(h a/L)^2                            1251 N m/rad  [hand]
+
+4. Notes, lowest first
+FREQUENCY diamond, both rings the same way                                        226.3 Hz       [hand]
+FREQUENCY opposed 1, d1 : d2 : w = -1.00 : -1.00 : 1.00                          236.38 Hz       [hand]
+FREQUENCY a strap buzzing like a drum skin, corners still                        298.92 Hz       [hand]
+FREQUENCY opposed 2, d1 : d2 : w = 1.00 : -1.00 : 0.00                           837.51 Hz       [hand]
+FREQUENCY lean along x                                                           992.97 Hz       [hand]
+FREQUENCY lean along y                                                           992.97 Hz       [hand]
+FREQUENCY opposed 3, d1 : d2 : w = 0.65 : 0.65 : 1.00                            1372.5 Hz       [hand]
+
+LOWEST NOTE 226.3 Hz at 1.94 GPa, 211.8 Hz at 1.70 GPa [hand]
+Mass 84.29 g by hand, 84.29 g in the CAD data

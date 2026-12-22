@@ -1,0 +1,46 @@
+PREDICTION BY CALCULATION, BEFORE ANY SIMULATION OF THESE FRAMES. Run 2026-12-22 15:31:48
+
+C01   70.50 g, E = 1.94 GPa, solid PETG, hanging free, no logger or payload
+  LOWEST NOTE 144.2 Hz [stick model]   range 89 to 167 Hz   more likely 107 to 157 Hz
+  side figure at 1.70 GPa: 135.0 Hz
+  hand model: 153.1 Hz, opposed 1, d1 : d2 : w = -0.19 : -0.19 : 1.00
+  six lowest notes, stick model:
+      144.2 Hz  rails slide up and down + rings squash opposite ways
+      151.0 Hz  lean along x
+      151.0 Hz  lean along y
+      175.2 Hz  end-to-end twist
+      217.2 Hz  diamond, rings squash the same way
+      309.8 Hz  rings squash opposite ways
+  what the range is made of:
+    stiffness of the plastic, 1.2 to 2.1 GPa           -21.4% to  +4.0%
+    joints: as soft as the bar itself, or rigid        -12.0% to  +0.0%
+    print size, 0.2 mm off on every thickness           -5.1% to  +5.1%
+    the calculation itself                              -6.0% to  +6.0%
+
+C02   84.29 g, E = 1.94 GPa, solid PETG, hanging free, no logger or payload
+  LOWEST NOTE 203.1 Hz [stick model]   range 128 to 231 Hz   more likely 151 to 219 Hz
+  side figure at 1.70 GPa: 190.1 Hz
+  hand model: 226.3 Hz, diamond, both rings the same way
+  six lowest notes, stick model:
+      203.1 Hz  diamond, rings squash the same way
+      216.0 Hz  rings squash opposite ways + rails slide up and down
+      270.2 Hz  straps buzz, corners almost still
+      287.0 Hz  straps buzz, corners almost still
+      296.3 Hz  straps buzz, corners almost still
+      296.3 Hz  straps buzz, corners almost still
+  what the range is made of:
+    stiffness of the plastic, 1.2 to 2.1 GPa           -21.4% to  +4.0%
+    joints: as soft as the bar itself, or rigid        -12.0% to  +0.0%
+    print size, 0.2 mm off on every thickness           -3.3% to  +3.3%
+    the calculation itself                              -6.0% to  +6.0%
+
+RATIO C02 / C01 = 1.409 [stick model]   range 1.25 to 1.59   more likely 1.31 to 1.51
+  stick model 1.409, hand model 1.478
+  what the range is made of (0 = cancels):
+    stiffness, same everywhere                          +0.0% to  +0.0%
+    density                                             +0.0% to  +0.0%
+    joints: as soft as the bar itself, or rigid         +0.0% to  +0.1%
+    print size, 0.2 mm off on every thickness           -1.7% to  +1.9%
+    rails and straps softer than the ring bars          +0.0% to  +0.1%
+    the calculation itself                              -6.0% to  +6.0%
+    one print against another, 2% each                  -3.9% to  +4.1%

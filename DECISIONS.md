@@ -198,3 +198,13 @@ Fusion, modal frequencies, on the supplied STEP files. No supports, no payload, 
 ## Correction to the landing summary
 
 The hand-in sheet for version 1 said both stand-in frames pass the landing check. That was wrong. It quoted only the stress when landing on the rail ends, about 2 MPa against 46 MPa, which does pass. The report had it right: at the assumed 640 N, **neither frame passes**. Both fall short of the safety factor of 3 for folding sideways, and both fail landing on a side. The sheet also said landing was done by hand only. Fusion landing studies were run too.
+
+## While building the calculations, before any simulation of the new frames
+
+Two mistakes of mine were found and fixed. Neither was found by comparing with a result for the new frames.
+
+- A factor of 2 was missing in the hand model's "opposed" shapes. It showed up on the version 1 stand-ins: with bar twisting left out, the formula has to give the version 1 numbers, and it did not.
+- The corner radii of the straps were traced wrongly, which made C02 0.75 g too heavy by hand. With the arcs right, the hand mass is 84.29 g against 84.29 g in the CAD data.
+
+`results/known_answer.txt` shows both models on the stand-ins. Both come out mostly high. That is left as it is.
+The stick model is the headline of the prediction, because it was closer on the stand-ins. The hand model is printed beside it.
