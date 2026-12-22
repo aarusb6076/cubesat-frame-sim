@@ -1,0 +1,82 @@
+{
+ "frame": "C01",
+ "revision": "v2",
+ "change_from_v1": "inside corners rounded: 3 mm where ring bars meet rails",
+ "status": "Dimensions and mass only. No frequency is given here on purpose, so the simulation stays independent.",
+ "units": {
+  "length": "mm",
+  "mass": "g",
+  "density": "kg/m3",
+  "stiffness": "GPa",
+  "strength": "MPa"
+ },
+ "axes": "x and y across the frame, z up the rails. Origin at the middle of the footprint, z = 0 at the bottom of the rails (the print bed).",
+ "step_file": "step/C01_v2_frame.step",
+ "printed_parts": 1,
+ "joints": "none: one printed piece",
+ "supports_for_modal": "none, the frame hangs free",
+ "state_for_tap_test": "empty frame, logger removed",
+ "mass_g": 70.504,
+ "volume_mm3": 55514.88,
+ "density_kg_m3": 1270,
+ "E_GPa": 1.7,
+ "poisson_ratio": 0.38,
+ "yield_in_layer_MPa": 46,
+ "strength_across_layers_MPa": 19,
+ "outside_size_mm": [
+  100.0,
+  100.0,
+  113.5
+ ],
+ "centre_of_mass_mm": [
+  -0.0,
+  0.0,
+  56.75
+ ],
+ "dimensions_mm": {
+  "frame_width_mm": 100.0,
+  "rail_length_mm": 113.5,
+  "rail_side_mm": 8.5,
+  "rail_edge_radius_mm": 1.0,
+  "ring_thickness_mm": 4.0,
+  "ring_standoff_mm": 6.75,
+  "ring_bar_width_mm": 8.5,
+  "hole_diameter_mm": 3.4,
+  "hole_offset_mm": 20.0,
+  "ring_corner_radius_mm": 3.0
+ },
+ "derived_mm": {
+  "rail_axis_from_centre_mm": 45.75,
+  "clear_opening_width_mm": 83.0,
+  "clear_opening_height_mm": 92.0,
+  "bottom_ring_z_mm": [
+   6.75,
+   10.75
+  ],
+  "top_ring_z_mm": [
+   102.75,
+   106.75
+  ],
+  "ring_hole_centres_xy_mm": [
+   [
+    20,
+    45.75
+   ],
+   [
+    -45.75,
+    20
+   ],
+   [
+    -20,
+    -45.75
+   ],
+   [
+    45.75,
+    -20
+   ]
+  ]
+ },
+ "bracing": "none",
+ "mass_ratio_to_C01": 1.0,
+ "mass_limit_ratio": 1.2
+}

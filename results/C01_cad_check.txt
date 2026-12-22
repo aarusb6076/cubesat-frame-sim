@@ -1,0 +1,25 @@
+C01_v2_frame.step against its JSON. Lengths in mm, 0.005 mm tolerance.
+
+ok   solids                                             measured 1                                  expected 1
+ok   outside size                                       measured 100 x 100 x 113.5                  expected 100 x 100 x 113.5
+ok   z of the bottom of the rails                       measured 0                                  expected 0
+ok   volume, mm3                                        measured 55514.9                            expected 55514.9
+ok   mass at the JSON density, g                        measured 70.504                             expected 70.504
+ok   centre of mass                                     measured 0 x 0 x 56.75                      expected 0 x 0 x 56.75
+ok   rail pads touching the bed                         measured 4                                  expected 4
+ok   rail side, both ways, all pads                     measured 8.5                                expected 8.5
+ok   rounded outer rail edges, radius                   measured 1                                  expected 1
+ok   rounded outer rail edges, count                    measured 4                                  expected 4
+ok   ring faces, z                                      measured 6.75 x 10.75 x 102.75 x 106.75     expected 6.75 x 10.75 x 102.75 x 106.75
+ok   ring bar width, all faces                          measured 8.5                                expected 8.5
+ok   ring bar faces, count (2 rings x 4 bars x 2)       measured 16                                 expected 16
+ok   ring thickness, both rings                         measured 4 x 4                              expected 4 x 4
+ok   clear opening width                                measured 83                                 expected 83
+ok   hole diameter                                      measured 3.4                                expected 3.4
+ok   hole centres, bottom ring, right through           measured 4 holes                            expected 4 holes at the listed places
+ok   hole centres, top ring, right through              measured 4 holes                            expected 4 holes at the listed places
+ok   slanted faces (this frame has no straps)           measured 0                                  expected 0
+ok   inside corners, ring bars to rails                 measured 32 faces of radius 3               expected radius 3
+ok   rounded faces the JSON does not mention            measured none                               expected none
+
+0 problems. Not a mismatch, but worth knowing: seen from above, 8 of the 8 inside corners of the rings (where two bars of a ring meet) are square, not rounded.

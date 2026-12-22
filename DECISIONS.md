@@ -138,3 +138,63 @@ Fixed now, before any number exists for the new frames.
 | CAD dimensions against the print | No | Not a printing error. If the frames are not printed from the files analysed, the claim does not hold. |
 
 On the stand-in frames, the joint and size changes kept the ratio between 0.989 and 0.996, against about ±30% for the absolute notes. So the ratio range is expected to be a few percent wide, mostly from print-to-print variation.
+
+# Version 2: the real CAD, 22 December 2026
+
+Everything above this line belongs to version 1, the stand-in frames. Its files are in `v1/`, unchanged, predictions included.
+This section was committed before any frequency was worked out for the new frames, by any method.
+
+## CAD check
+
+`python check_cad.py C01 C02` measures each STEP file against its JSON. **No mismatch was found in either frame.** The full lists are in `results/C01_cad_check.txt` and `results/C02_cad_check.txt`. Nothing in the CAD was changed.
+
+Two things to know. Neither is a CAD error.
+
+- The CAD package gives E as 1.70 GPa. The lead's instruction of the same day is 1.94, so 1.94 is used. 1.70 is reported beside it.
+- Seen from above, the inside corners of each ring, where two of its bars meet, are square. The 3 mm radius is only where a bar meets the rail face above and below it. The JSON describes it that way, so it is what was asked for.
+
+## The modulus changes from 1.70 to 1.94 GPa (lead's decision)
+
+**Reason:** the lowest notes bend the ring bars. The bars print flat, so they bend along the printed lines, and 1.94 GPa is what Ultimaker measured for PETG in that direction. 1.70 GPa is for parts printed upright, like the rails, and the rails barely bend in these shapes. Version 1 used 1.70 for the rails' sake.
+
+1.70 GPa is the side figure. It needs no second simulation: with one modulus everywhere, every note scales by sqrt(1.70/1.94) = 0.936.
+
+The version 1 predictions stay as they were published (128.6 and 128.3 Hz at 1.70 GPa). They are not rescaled.
+
+## Range limits
+
+| Unknown | Low | High | Why |
+|---|---|---|---|
+| Stiffness of the printed plastic | 1.2 GPa | 2.1 GPa | Low: Overture's printed bending value is 1.17. High: **my assumption**. 1.94 is the highest value I found for printed PETG, but it comes from a slow pull test, and plastic acts a little stiffer when it vibrates. The old limit of 2.0 would leave almost no room above 1.94. |
+| Joints | as soft as the bar itself | rigid | As version 1 |
+| Print size | -0.2 mm | +0.2 mm | As version 1, on every thickness |
+| Infill and voids | dropped | dropped | Lead's decision of 21 December: 100% infill |
+| The method itself, before simulating | -6% | +6% | My calculations missed Fusion by up to 5.4% on the whole-frame shapes of the stand-ins (stick model) |
+| The method itself, after simulating | -2% | +2% | The mesh limit Fusion has to pass, as version 1 |
+
+Limits are multiplied together for the low and the high, as in version 1. The root-sum-square band is printed beside them as "more likely".
+
+## One addition to the ratio method
+
+The table of 21 December says stiffness cancels fully in the ratio. That is only true if one modulus holds everywhere. The rails print upright and the straps lean at 48 degrees, so they are probably softer than the ring bars. If the two frames bend those parts by different amounts, part of this error stays in the ratio. So one line is added, before any number exists: **rails and straps at 1.70 GPa, ring bars at 1.94**, applied to both frames at once.
+
+Before simulating, the calculation's own error (6%) stays in the ratio in full. The two frames may have different lowest shapes, so there is no reason for the errors to cancel. After simulating it is replaced by the difference in mesh convergence, as already fixed.
+
+## Calculation models
+
+- **Hand model.** Model C from version 1 (a free box with bending rails and ring bars), with the parts version 1 was known to lack: sliding rails, twisting of rails and bars, the 3 mm corner radii, the holes, and straps on any side. These come from the geometry. None is fitted to a Fusion number.
+- **Stick model.** In version 1 it came after Frame 1's simulation. Here both models are run and committed first, so both are predictions.
+- Both are first run on the version 1 stand-ins, where the Fusion answer is known. Whatever they miss by is printed, not corrected.
+- Models A and B are dropped. Version 1 showed that both describe a different motion from the lowest one.
+
+## Simulation settings
+
+Fusion, modal frequencies, on the supplied STEP files. No supports, no payload, no logger. Parabolic (second-order) elements, 3 mm and then 1.5 mm. 12 modes, of which the first six are the free-floating ones. Mesh limit 2% on the first elastic mode, as version 1.
+
+## Inputs
+
+`frames/<name>.json` is the one input file per frame. It points to the CAD data and lists the straps. A new frame needs its file there and its CAD in `cad/`, and no change to the code. The plastic is the same for every frame, so it is in `material.json`.
+
+## Correction to the landing summary
+
+The hand-in sheet for version 1 said both stand-in frames pass the landing check. That was wrong. It quoted only the stress when landing on the rail ends, about 2 MPa against 46 MPa, which does pass. The report had it right: at the assumed 640 N, **neither frame passes**. Both fall short of the safety factor of 3 for folding sideways, and both fail landing on a side. The sheet also said landing was done by hand only. Fusion landing studies were run too.
